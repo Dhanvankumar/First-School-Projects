@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertCircle, Eye, EyeOff } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, House } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
@@ -50,7 +50,9 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         Sign in
       </Button>
       <Button asChild variant="outline" size="lg" className="w-full">
-        <Link to="/">Cancel</Link>
+        <Link to="/">
+          <House aria-hidden /> Home page
+        </Link>
       </Button>
     </form>
   )

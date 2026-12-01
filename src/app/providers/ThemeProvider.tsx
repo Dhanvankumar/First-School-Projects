@@ -1,38 +1,24 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useUiStore } from '@/store/uiStore'
 
-const media = () => window.matchMedia('(prefers-color-scheme: dark)')
-
-function subscribeSystem(callback: () => void) {
-  const mq = media()
-  mq.addEventListener('change', callback)
-  return () => mq.removeEventListener('change', callback)
-}
-
-/** The theme actually shown, resolving "system" against the OS setting. */
 export function useResolvedTheme(): 'light' | 'dark' {
-  const preference = useUiStore((s) => s.theme)
-  const systemDark = useSyncExternalStore(subscribeSystem, () => media().matches, () => false)
-  if (preference === 'system') return systemDark ? 'dark' : 'light'
-  return preference
+  return useUiStore((state) => state.theme)
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const resolved = useResolvedTheme()
-  const preference = useUiStore((s) => s.theme)
+  const theme = useResolvedTheme()
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', resolved === 'dark')
-    if ((preference as string) === 'monochrome') {
-      useUiStore.getState().setTheme('system')
-    }
-    // Mirrors the inline script in index.html that prevents a flash on reload.
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document
+      .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#191A1B' : '#F4F7FC')
     try {
-      localStorage.setItem('asgg-theme', preference)
+      localStorage.setItem('asgg-theme', theme)
     } catch {
-      /* storage unavailable (private mode) — theme still applies for this visit */
+      /* storage unavailable (private mode) — the theme still applies */
     }
-  }, [resolved, preference])
+  }, [theme])
 
   return children
 }

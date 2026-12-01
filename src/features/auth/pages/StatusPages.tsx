@@ -24,7 +24,7 @@ function StatusLayout({
       <h1 className="text-2xl font-bold">{title}</h1>
       <p className="max-w-md text-muted-foreground">{message}</p>
       <Button asChild className="mt-2">
-        <Link to="/">Go to my dashboard</Link>
+        <Link to="/">Go to home page</Link>
       </Button>
     </main>
   )
@@ -79,9 +79,12 @@ export function RouteErrorPage() {
           ? 'The app was updated while you had it open. Reload to continue.'
           : 'An unexpected error occurred. Reloading usually fixes it.'}
       </p>
-      <Button className="mt-2" onClick={() => window.location.reload()}>
-        Reload
-      </Button>
+      <div className="mt-2 flex gap-2">
+        <Button onClick={() => window.location.reload()}>Reload</Button>
+        <Button asChild variant="outline">
+          <Link to="/">Home</Link>
+        </Button>
+      </div>
     </main>
   )
 }

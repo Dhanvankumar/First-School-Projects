@@ -3,10 +3,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Building2,
   CalendarDays,
   CheckCircle2,
-  GraduationCap,
   Heart,
+  Laptop,
   Mail,
   MessageCircle,
   MapPin,
@@ -18,26 +19,12 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { BrandMark, BrandName } from '@/components/common/BrandMark'
 import { ThemeToggle } from '@/components/common/ThemeToggle'
+import { COURSE_CATALOG } from '@/features/courses/data/courseCatalog'
 
-const EDUCATION_PILLARS = [
-  {
-    icon: BookOpen,
-    number: '01',
-    title: 'Learn with clarity',
-    description: 'Video lessons and easy-to-follow resources help make every new idea feel within reach.',
-  },
-  {
-    icon: GraduationCap,
-    number: '02',
-    title: 'Practice with purpose',
-    description: 'Classwork and assessments give learners a thoughtful way to build confidence step by step.',
-  },
-  {
-    icon: Users,
-    number: '03',
-    title: 'Grow together',
-    description: 'Teachers and families stay connected around each learner’s progress and potential.',
-  },
+const SCHOOL_EXAMPLES = [
+  { name: 'Ganga Ghaat Mini School, Hajipur', location: 'Vaishali, Bihar' },
+  { name: 'Ganga Ghaat Mini School, Patna City', location: 'Patna, Bihar' },
+  { name: 'Ganga Ghaat Mini School, Danapur', location: 'Patna, Bihar' },
 ]
 
 const EVENTS = [
@@ -46,21 +33,21 @@ const EVENTS = [
     label: 'Learning',
     title: 'Curiosity in the classroom',
     description: 'Make room for questions, discovery and the joy of understanding something new.',
-    color: 'bg-[#e9f2ec] text-[#356651]',
+    color: 'bg-[#dce6f4] text-[#26364d] dark:bg-[#242628] dark:text-[#ececec]',
   },
   {
     icon: Sparkles,
     label: 'Community',
     title: 'Celebrating our culture',
     description: 'Bring students and families together to share the traditions that make us who we are.',
-    color: 'bg-[#f8eee0] text-[#a66723]',
+    color: 'bg-[#26364d] text-[#dce6f4]',
   },
   {
     icon: Heart,
     label: 'Connection',
     title: 'Families and teachers',
     description: 'Create meaningful moments to listen, share progress and support every child.',
-    color: 'bg-[#f5e9e7] text-[#a45348]',
+    color: 'bg-[#26364d] text-[#b9c5d6]',
   },
 ]
 
@@ -87,11 +74,11 @@ const GALLERY = [
     source: 'https://commons.wikimedia.org/wiki/File:The_Evening_View_from_Ghandhi_Ghat_Patna_01.jpg',
   },
   {
-    image: 'https://appx-content-v2.classx.co.in/paid_course3/2026-11-11-0_48509501604666116.png',
-    alt: 'Arun Sir Ganga Ghat – Gyan Ganga course artwork',
-    title: 'Gyan Ganga',
-    credit: 'Arun Sir Ganga Ghat',
-    source: 'https://www.arunsirgangaghat.org/new-courses',
+    image: '/gangaghat-learning.png',
+    alt: 'Arun Sir addressing students at Ganga Ghat',
+    title: 'Learning at Ganga Ghat',
+    credit: 'Gyan Ganga learning program',
+    source: '/gangaghat-learning.png',
   },
 ]
 
@@ -127,7 +114,8 @@ export function PublicHomePage() {
         </a>
         <nav className="public-nav" aria-label="Main navigation">
           <a href="#about">About</a>
-          <a href="#education">Education</a>
+          <a href="#school-management">Schools</a>
+          <a href="#courses">Courses</a>
           <a href="#achievements">Achievements</a>
           <a href="#events">Events</a>
           <a href="#gallery">Gallery</a>
@@ -150,7 +138,7 @@ export function PublicHomePage() {
             community to find their own way forward.
           </p>
           <div className="public-hero-actions">
-            <a href="#education" className="public-button public-button-primary">
+            <a href="#about" className="public-button public-button-primary">
               Discover our approach <ArrowRight size={17} aria-hidden />
             </a>
             <a href="#about" className="public-text-link">
@@ -166,7 +154,7 @@ export function PublicHomePage() {
           <div className="public-hero-orbit public-hero-orbit-one" />
           <div className="public-hero-orbit public-hero-orbit-two" />
           <div className="public-portrait-wrap">
-            <img src="/arun-sir-logo.png" alt="Arun Sir with an open book" className="public-portrait" />
+            <img src="/arun-sir-hero.png" alt="Arun Sir holding a microphone" className="public-portrait" />
           </div>
           <div className="public-art-tag">
             <span className="public-art-tag-icon"><Sparkles size={17} aria-hidden /></span>
@@ -186,16 +174,15 @@ export function PublicHomePage() {
           <small>Mentor &amp; Educator</small>
         </div>
         <div className="public-about-content">
-          <p className="public-eyebrow">About Arun Sir Ganga Ghat</p>
-          <h2>From the Ganga ghat<br /><span>to a wider classroom.</span></h2>
+          <p className="public-eyebrow">Former IAS Officer · Mentor &amp; Educator</p>
+          <h2>A teacher shaped by<br /><span>public service.</span></h2>
           <p>
-            Arun Sir Ganga Ghat is a free and low-cost competitive exam mentorship initiative led
-            by Arun Kumar, a former civil servant. It began with open-air UPSC and BPSC classes on
-            the steps of Patna’s Ganga ghat and now combines community teaching with digital learning.
+            Arun Kumar is a former IAS officer and educator who mentors aspirants preparing for
+            UPSC, BPSC and state PCS examinations.
           </p>
           <p>
-            Alongside the ghat, sessions are held near Gandhi Maidan. Students across Bihar can also
-            learn through the app and website with video lectures, notes, quizzes and affordable test series.
+            His work brings free, open-air guidance at NIT Ghat and community classes near Gandhi
+            Maidan in Patna, and extends learning through the Arun Sir Ganga Ghaat app and website.
           </p>
           <div className="public-about-links">
             <a href="https://www.arunsirgangaghat.org/" target="_blank" rel="noreferrer" className="public-text-link">
@@ -207,61 +194,107 @@ export function PublicHomePage() {
           </div>
         </div>
         <div className="public-about-values">
-          <div><span>01</span><strong>NIT Ghat, Patna</strong><small>Open-air UPSC, BPSC and state PCS guidance · Evening, around 6–7 PM · Free</small></div>
-          <div><span>02</span><strong>Gandhi Maidan, Gate 2</strong><small>Free government job preparation classes · Reported at 8:00 AM</small></div>
-          <div><span>03</span><strong>App &amp; Website</strong><small>Lectures, notes, quizzes and test series · Courses around ₹100–₹101/month</small></div>
+          <div><span>01</span><strong>Free mentorship</strong><small>Open-air UPSC, BPSC and state PCS guidance at NIT Ghat, Patna</small></div>
+          <div><span>02</span><strong>Community classes</strong><small>Free government-exam guidance near Gandhi Maidan, Gate 2</small></div>
+          <div><span>03</span><strong>Digital learning</strong><small>Classes, notes, quizzes and exam practice through the app and website</small></div>
         </div>
       </section>
 
-      <section id="education" className="public-section public-education">
+      <section id="school-management" className="public-section public-school-management">
         <div className="public-section-heading">
           <div>
-            <p className="public-eyebrow">Education that moves with you</p>
-            <h2>Make every lesson<br /><span>a step forward.</span></h2>
+            <p className="public-eyebrow">School Management System</p>
+            <h2>One platform for<br /><span>every school.</span></h2>
           </div>
           <p>
-            A supportive learning experience brings great teaching, useful resources and a caring
-            community together.
+            Bring classes, teachers and school operations together in one place. Here are a few
+            example schools in the Ganga Ghaat network.
           </p>
         </div>
-        <div className="public-pillar-grid">
-          {EDUCATION_PILLARS.map(({ icon: Icon, number, title, description }) => (
-            <article key={number} className="public-pillar-card">
-              <div className="public-pillar-top"><span>{number}</span><Icon size={23} aria-hidden /></div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <span className="public-card-line" />
+        <div className="public-school-grid">
+          {SCHOOL_EXAMPLES.map(({ name, location }, index) => (
+            <article key={name} className="public-school-card">
+              <div className="public-school-card-top">
+                <span className="public-school-card-icon"><Building2 size={21} aria-hidden /></span>
+                <span className="public-school-card-label">Example school {String(index + 1).padStart(2, '0')}</span>
+              </div>
+              <h3>{name}</h3>
+              <p className="public-school-location"><MapPin size={15} aria-hidden />{location}</p>
             </article>
           ))}
         </div>
+        <p className="public-school-note">Example names for illustration; replace with confirmed partner schools.</p>
+      </section>
+
+      <section id="courses" className="public-section public-courses">
+        <div className="public-section-heading">
+          <div>
+            <p className="public-eyebrow">Courses offered</p>
+            <h2>Find your next step.<br /><span>Prepare with purpose.</span></h2>
+          </div>
+          <p>
+            Get free daily competitive-exam mentorship in Patna, with additional courses available
+            online and through the app.
+          </p>
+        </div>
+        <div className="public-course-feature">
+          <div className="public-course-feature-icon"><MapPin size={22} aria-hidden /></div>
+          <div>
+            <span className="public-course-kicker">Mentorship</span>
+            <h3>Free daily guidance in Patna</h3>
+            <p>Learn with a community of aspirants and get support as you prepare for your target exam.</p>
+          </div>
+          <div className="public-course-mode">
+            <Laptop size={18} aria-hidden />
+            <span>Online &amp; app-based courses</span>
+          </div>
+        </div>
+        <div className="public-course-list-heading">
+          <h3>Prepare for exams including</h3>
+          <span>Choose a path that fits your goal</span>
+        </div>
+        <ul className="public-course-grid">
+          {COURSE_CATALOG.map((course, index) => (
+            <li key={course.id}>
+              <Link className="public-course-card" to={`/courses/${course.id}`} aria-label={`Explore ${course.title} course`}>
+                <span className="public-course-number">{String(index + 1).padStart(2, '0')}</span>
+                <span>{course.title}</span>
+                <ArrowUpRight size={16} aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <a href="#contact" className="public-button public-button-primary public-courses-cta">
+          Ask about a course <ArrowRight size={17} aria-hidden />
+        </a>
       </section>
 
       <section id="achievements" className="public-achievements">
         <div className="public-achievement-intro">
-          <p className="public-eyebrow">The things that count</p>
-          <h2>Our proudest achievements<br /><span>are still unfolding.</span></h2>
+          <p className="public-eyebrow">A career in service</p>
+          <h2>Experience that helps<br /><span>learners move forward.</span></h2>
           <p>
-            A question asked. A new skill learned. A family that feels included. The best milestones
-            are the ones that help a learner believe in what comes next.
+            Arun Sir’s work brings public-service experience into accessible exam guidance,
+            community teaching and digital learning resources.
           </p>
-          <a href="#contact" className="public-button public-button-light">
-            Be part of the journey <ArrowRight size={17} aria-hidden />
+          <a href="#courses" className="public-button public-button-light">
+            Explore learning resources <ArrowRight size={17} aria-hidden />
           </a>
         </div>
         <div className="public-achievement-list">
           <article>
             <span className="public-achievement-icon"><Sparkles size={20} aria-hidden /></span>
-            <div><p>Milestone 01</p><h3>Confidence to keep trying</h3><span>Progress grows when learners feel safe to explore, practise and try again.</span></div>
+            <div><p>Career</p><h3>Former IAS officer</h3><span>A background in public service now informs his mentoring of civil-service aspirants.</span></div>
             <ArrowUpRight size={19} aria-hidden />
           </article>
           <article>
             <span className="public-achievement-icon"><BookOpen size={20} aria-hidden /></span>
-            <div><p>Milestone 02</p><h3>Learning that opens doors</h3><span>Useful lessons and resources turn curiosity into skills for life.</span></div>
+            <div><p>Community mentorship</p><h3>Free classes in Patna</h3><span>Open-air guidance at NIT Ghat and community classes near Gandhi Maidan.</span></div>
             <ArrowUpRight size={19} aria-hidden />
           </article>
           <article>
             <span className="public-achievement-icon"><Users size={20} aria-hidden /></span>
-            <div><p>Milestone 03</p><h3>A community that shows up</h3><span>Children thrive when teachers and families move forward together.</span></div>
+            <div><p>Learning access</p><h3>Digital resources for students</h3><span>The app and website provide classes, notes, quizzes and exam practice resources.</span></div>
             <ArrowUpRight size={19} aria-hidden />
           </article>
         </div>
@@ -390,7 +423,7 @@ export function PublicHomePage() {
               <span className="public-footer-icon"><MapPin size={18} aria-hidden /></span>
               NIT Ghat, Patna, Bihar - 800006
             </a>
-            <a href="#education">
+            <a href="#about">
               <span className="public-footer-icon"><MapPin size={18} aria-hidden /></span>
               Gandhi Maidan, Gate 2, Patna
             </a>
@@ -420,14 +453,14 @@ export function PublicHomePage() {
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="url(#instagram-gradient)" strokeWidth="2" aria-hidden="true">
                 <defs>
                   <linearGradient id="instagram-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#feda75" />
-                    <stop offset="50%" stopColor="#d62976" />
-                    <stop offset="100%" stopColor="#4f5bd5" />
+                    <stop offset="0%" stopColor="#dce6f4" />
+                    <stop offset="50%" stopColor="#aebccd" />
+                    <stop offset="100%" stopColor="#526176" />
                   </linearGradient>
                 </defs>
                 <rect x="3" y="3" width="18" height="18" rx="5" />
                 <circle cx="12" cy="12" r="4" />
-                <circle cx="17.5" cy="6.5" r="0.75" fill="#d62976" stroke="none" />
+                <circle cx="17.5" cy="6.5" r="0.75" fill="#aebccd" stroke="none" />
               </svg>
             </a>
             <a className="public-footer-social-facebook" href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">

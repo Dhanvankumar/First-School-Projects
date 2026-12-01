@@ -163,7 +163,7 @@ Security notes:
 
 | Role | Home | Sections → items |
 |---|---|---|
-| Super Admin | `/super-admin` | Overview (Dashboard, Analytics) · Network (Schools, Students, Teachers) · Learning (Courses, Media library) · Monitoring (Activity, Attendance, Audit log) · Operations (Finance, Notifications, Reports, Settings) |
+| Super Admin | `/super-admin` | Overview (Dashboard, Analytics) · Network (Schools, Students, Teachers) · Learning (Courses, Media library) · School management (Classes) · Monitoring (Activity, Attendance, Audit log) · Operations (Finance, Notifications, Reports, Settings) |
 | School Admin | `/school-admin` | Overview · People (Students, Teachers, Classes & sections) · Academics (Attendance, Course access, Assignments, Examinations) · Insights (Analytics, Notifications, Reports) |
 | Teacher | `/teacher` | Overview · Teaching (My classes, Students, Attendance, Course materials, Assignments, Examinations, Performance) · Inbox |
 | Student | `/student` | Learn (Dashboard, My courses, Assignments, Examinations) · My record (Attendance, Progress, Results, Announcements) |
@@ -261,11 +261,19 @@ Parent:       child switcher → attendance calendar → progress & latest resul
 | GET | `/schools` | `page, size, sort=field,dir, q?, status?` | Spring `Page<School>` |
 | POST | `/schools` | school + admin fields | `School` (201); 422 with `errors: { field: [msg] }` |
 | PATCH | `/schools/status` | `{ ids[], status, reason? }` | 204 (write the audit log server-side) |
+| GET | `/schools/{schoolId}/classes` | — | `SchoolClass[]`, scoped to the caller's school unless Super Admin |
+| POST | `/schools/{schoolId}/classes` | `{ name, section }` | `SchoolClass` (201); 422 for a duplicate class/section |
 | GET | `/dashboard/summary` | — | `{ title, subtitle, cards: [{ key, label, value, previous, format }] }`, scoped to the caller |
+| GET | `/students/me/activity` | — | `StudentActivitySummary` for the authenticated student |
+| PUT | `/students/me/courses/{courseId}/lessons/{lessonId}/progress` | `{ completed?, watchedSeconds? }` | Updated `StudentActivitySummary`; `watchedSeconds` is cumulative for that lesson |
 
 Errors use `application/problem+json` (`ProblemDetail`) with an optional `errors` map for validation. Dates are ISO-8601 strings, and percentages are numbers from 0 to 100.
 
+**Student activity (Phase 7 starter).** The learning room shows account-backed course progress, completed lessons, watch time, a seven-day activity chart, a streak and recent activity for authenticated students. The current dev mock fixture is explicitly marked as sample data. The backend must derive the student from the bearer token (never accept a client-supplied student ID), verify course enrollment and lesson ownership, and treat cumulative `watchedSeconds` updates idempotently. The UI can mark a lesson complete now; accurate watch-time updates require connected video playback.
+
 **Media (Phase 7).** The frontend never sees storage credentials. Uploads use `POST /media/upload-url`, which returns a pre-signed PUT URL (Cloudflare R2 or S3) that the browser uploads to directly with progress. The backend then confirms. Playback uses `GET /media/{id}/play`, which returns a short-lived signed URL or HLS manifest. PDFs are served the same way and shown in an in-app viewer.
+
+**Public course preview (prototype).** `/courses/{courseId}` shows the sample course outline and `/courses/{courseId}/learn` provides the demo learning room. The catalog is static, and demo enrollment is saved only in the current browser's local storage; it is not a payment, account enrollment, or access-control mechanism. Production purchases require server-verified payment and enrollment endpoints. Connect lesson playback through the signed media flow above; no course videos are currently configured.
 
 ## 11. Development workflow and next steps
 

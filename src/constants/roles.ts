@@ -34,6 +34,8 @@ export const PERMISSIONS = [
   'school:read',
   'school:create',
   'school:status:update',
+  'class:read',
+  'class:write',
   'student:read',
   'student:write',
   'teacher:read',

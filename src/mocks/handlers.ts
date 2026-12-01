@@ -2,9 +2,20 @@
 import { formatISO } from 'date-fns'
 import { delay, http, HttpResponse } from 'msw'
 import type { DashboardSummary, PlatformOverview } from '@/features/dashboard/types'
+import type { CreateSchoolClassInput, SchoolClass } from '@/features/classes/types'
+import type { UpdateLessonProgressInput } from '@/features/courses/types'
 import type { School, SchoolStatus } from '@/features/schools/types'
 import type { AuthSession, AuthUser } from '@/types/auth'
-import { activity, findUser, MOCK_PASSWORD, schools, trendPoints } from './data'
+import {
+  activity,
+  findUser,
+  getStudentActivity,
+  MOCK_PASSWORD,
+  schoolClasses,
+  schools,
+  trendPoints,
+  updateStudentLessonProgress,
+} from './data'
 
 const api = (path: string) => `*/api/v1${path}`
 
@@ -23,6 +34,7 @@ function fakeJwt(user: AuthUser) {
 
 const session = (user: AuthUser): AuthSession => ({ accessToken: fakeJwt(user), expiresIn: 900, user })
 const unauthorized = () => HttpResponse.json({ title: 'Unauthorized', status: 401 }, { status: 401 })
+const forbidden = () => HttpResponse.json({ title: 'Forbidden', status: 403 }, { status: 403 })
 
 const requireUser = (request: Request) =>
   request.headers.get('Authorization')?.startsWith('Bearer ') ? sessionUser() : undefined
@@ -192,6 +204,102 @@ export const handlers = [
       if (ids.includes(s.id)) s.status = status
     })
     return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.get(api('/schools/:schoolId/classes'), async ({ request, params }) => {
+    const user = requireUser(request)
+    if (!user) return unauthorized()
+    if (!user.permissions.includes('class:read')) return forbidden()
+    const schoolId = String(params.schoolId)
+    if (!schools.some((school) => school.id === schoolId)) {
+      return HttpResponse.json({ title: 'School not found', status: 404 }, { status: 404 })
+    }
+    if (user.role === 'SCHOOL_ADMIN' && user.schoolId !== schoolId) return forbidden()
+    await delay(350)
+    return HttpResponse.json(schoolClasses.filter((schoolClass) => schoolClass.schoolId === schoolId))
+  }),
+
+  http.post(api('/schools/:schoolId/classes'), async ({ request, params }) => {
+    const user = requireUser(request)
+    if (!user) return unauthorized()
+    if (!user.permissions.includes('class:write')) return forbidden()
+    const schoolId = String(params.schoolId)
+    if (!schools.some((school) => school.id === schoolId)) {
+      return HttpResponse.json({ title: 'School not found', status: 404 }, { status: 404 })
+    }
+    if (user.role === 'SCHOOL_ADMIN' && user.schoolId !== schoolId) return forbidden()
+    await delay(400)
+    const body = (await request.json()) as CreateSchoolClassInput
+    const duplicate = schoolClasses.some(
+      (schoolClass) =>
+        schoolClass.schoolId === schoolId &&
+        schoolClass.name.toLowerCase() === body.name.trim().toLowerCase() &&
+        schoolClass.section.toLowerCase() === body.section.trim().toLowerCase(),
+    )
+    if (duplicate) {
+      return HttpResponse.json(
+        {
+          title: 'Validation failed',
+          status: 422,
+          errors: { name: ['This class and section already exist at this school'] },
+        },
+        { status: 422 },
+      )
+    }
+    const schoolClass: SchoolClass = {
+      id: `${schoolId}_class_${Date.now()}`,
+      schoolId,
+      name: body.name.trim(),
+      section: body.section.trim().toUpperCase(),
+      studentCount: 0,
+      createdAt: formatISO(new Date()),
+    }
+    schoolClasses.push(schoolClass)
+    return HttpResponse.json(schoolClass, { status: 201 })
+  }),
+
+  http.get(api('/students/me/activity'), async ({ request }) => {
+    const user = requireUser(request)
+    if (!user) return unauthorized()
+    if (user.role !== 'STUDENT') return forbidden()
+    await delay(350)
+    return HttpResponse.json(getStudentActivity(user.id, user.fullName))
+  }),
+
+  http.put(api('/students/me/courses/:courseId/lessons/:lessonId/progress'), async ({ request, params }) => {
+    const user = requireUser(request)
+    if (!user) return unauthorized()
+    if (user.role !== 'STUDENT') return forbidden()
+
+    const payload: unknown = await request.json()
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return HttpResponse.json({ title: 'Validation failed', status: 422 }, { status: 422 })
+    }
+    const body = payload as Record<string, unknown>
+    const validCompletion = body.completed === undefined || typeof body.completed === 'boolean'
+    const validWatchTime =
+      body.watchedSeconds === undefined ||
+      (typeof body.watchedSeconds === 'number' && Number.isFinite(body.watchedSeconds) && body.watchedSeconds >= 0)
+    if (!validCompletion || !validWatchTime || (body.completed !== true && body.watchedSeconds === undefined)) {
+      return HttpResponse.json({ title: 'Validation failed', status: 422 }, { status: 422 })
+    }
+
+    const progress: UpdateLessonProgressInput = {
+      ...(typeof body.completed === 'boolean' ? { completed: body.completed } : {}),
+      ...(typeof body.watchedSeconds === 'number' ? { watchedSeconds: body.watchedSeconds } : {}),
+    }
+    await delay(300)
+    const updated = updateStudentLessonProgress(
+      user.id,
+      user.fullName,
+      String(params.courseId),
+      String(params.lessonId),
+      progress,
+    )
+    if (!updated) {
+      return HttpResponse.json({ title: 'Course enrollment or lesson not found', status: 404 }, { status: 404 })
+    }
+    return HttpResponse.json(updated)
   }),
 
   http.get(api('/dashboard/summary'), async ({ request }) => {

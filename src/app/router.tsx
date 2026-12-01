@@ -27,6 +27,12 @@ const PAGES: Record<string, LazyRoute> = {
   '/super-admin/schools': async () => ({
     Component: (await import('@/features/schools/pages/SchoolsPage')).SchoolsPage,
   }),
+  '/super-admin/classes': async () => ({
+    Component: (await import('@/features/classes/pages/ClassesPage')).ClassesPage,
+  }),
+  '/school-admin/classes': async () => ({
+    Component: (await import('@/features/classes/pages/ClassesPage')).ClassesPage,
+  }),
 }
 
 const roleDashboard: LazyRoute = async () => ({
@@ -76,6 +82,18 @@ export const router = createBrowserRouter([
         index: true,
         lazy: async () => ({
           Component: (await import('@/features/public/pages/PublicHomePage')).PublicHomePage,
+        }),
+      },
+      {
+        path: 'courses/:courseId',
+        lazy: async () => ({
+          Component: (await import('@/features/courses/pages/CourseDetailPage')).CourseDetailPage,
+        }),
+      },
+      {
+        path: 'courses/:courseId/learn',
+        lazy: async () => ({
+          Component: (await import('@/features/courses/pages/CoursePlayerPage')).CoursePlayerPage,
         }),
       },
       {

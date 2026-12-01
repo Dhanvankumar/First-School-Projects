@@ -1,4 +1,4 @@
-import { ChevronsLeft } from 'lucide-react'
+import { ChevronsLeft, House } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { BrandMark, BrandName } from '@/components/common/BrandMark'
 import { Tooltip } from '@/components/ui/tooltip'
@@ -12,9 +12,44 @@ export function SidebarNav({ collapsed = false, onNavigate }: { collapsed?: bool
   const user = useAuthStore((s) => s.user)
   if (!user) return null
   const sections = visibleNavigation(user.role, user.permissions)
+  const homeLink = (
+    <NavLink
+      to="/"
+      end
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        cn(
+          'group relative flex h-9 items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-[#ececec] dark:hover:text-[#d8d4c9]',
+          isActive && 'bg-sidebar-accent font-medium text-[#ececec] dark:text-[#d8d4c9]',
+          collapsed && 'justify-center px-0',
+        )
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-r bg-gold" />
+          )}
+          <House className={cn('size-[18px] shrink-0', isActive && 'text-gold')} aria-hidden />
+          {collapsed ? <span className="sr-only">Home</span> : <span className="truncate">Home</span>}
+        </>
+      )}
+    </NavLink>
+  )
 
   return (
     <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
+      <div className="mb-5">
+        <ul className="grid gap-0.5">
+          <li>
+            {collapsed ? (
+              <Tooltip content="Home" side="right">{homeLink}</Tooltip>
+            ) : (
+              homeLink
+            )}
+          </li>
+        </ul>
+      </div>
       {sections.map((section) => (
         <div key={section.title} className="mb-5 last:mb-0">
           {!collapsed && (
@@ -31,8 +66,8 @@ export function SidebarNav({ collapsed = false, onNavigate }: { collapsed?: bool
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
-                      'group relative flex h-9 items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-white',
-                      isActive && 'bg-sidebar-accent font-medium text-white',
+                      'group relative flex h-9 items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-[#ececec] dark:hover:text-[#d8d4c9]',
+                      isActive && 'bg-sidebar-accent font-medium text-[#ececec] dark:text-[#d8d4c9]',
                       collapsed && 'justify-center px-0',
                     )
                   }
@@ -105,7 +140,7 @@ export function DesktopSidebar() {
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!collapsed}
           className={cn(
-            'flex h-9 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-white',
+            'flex h-9 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-[#ececec] dark:hover:text-[#d8d4c9]',
             collapsed && 'justify-center px-0',
           )}
         >

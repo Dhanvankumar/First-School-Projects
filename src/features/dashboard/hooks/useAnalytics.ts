@@ -96,11 +96,12 @@ export function useRecentActivity(schoolId: string | null) {
   })
 }
 
-export function useSchoolOptions() {
+export function useSchoolOptions(enabled = true) {
   return useQuery({
     queryKey: analyticsKeys.schoolOptions(),
     queryFn: ({ signal }) => analyticsApi.schoolOptions(signal),
     staleTime: 10 * 60_000,
+    enabled,
   })
 }
 

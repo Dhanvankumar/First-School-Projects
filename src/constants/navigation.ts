@@ -69,6 +69,12 @@ export const NAVIGATION: Record<Role, NavSection[]> = {
       ],
     },
     {
+      title: 'School management',
+      items: [
+        { label: 'Classes', to: '/super-admin/classes', icon: Building2, phase: 6, permission: 'class:read', keywords: ['sections', 'school'] },
+      ],
+    },
+    {
       title: 'Monitoring',
       items: [
         { label: 'Activity', to: '/super-admin/activity', icon: Activity, phase: 8 },
@@ -96,7 +102,7 @@ export const NAVIGATION: Record<Role, NavSection[]> = {
       items: [
         { label: 'Students', to: '/school-admin/students', icon: GraduationCap, phase: 6, permission: 'student:read' },
         { label: 'Teachers', to: '/school-admin/teachers', icon: Users, phase: 6, permission: 'teacher:read' },
-        { label: 'Classes & sections', to: '/school-admin/classes', icon: Building2, phase: 6 },
+        { label: 'Classes & sections', to: '/school-admin/classes', icon: Building2, phase: 6, permission: 'class:read' },
       ],
     },
     {

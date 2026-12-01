@@ -86,15 +86,20 @@ export function CommandPalette() {
                 </Command.Group>
               ))}
               <Command.Group
-                heading="Preferences"
+                heading="Theme"
                 className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted-foreground"
               >
                 <Command.Item onSelect={() => run(() => setTheme('light'))} className={itemClass}>
                   <Sun aria-hidden /> Light theme
                 </Command.Item>
                 <Command.Item onSelect={() => run(() => setTheme('dark'))} className={itemClass}>
-                  <Moon aria-hidden /> Dark theme
+                  <Moon aria-hidden /> Midnight Navy theme
                 </Command.Item>
+              </Command.Group>
+              <Command.Group
+                heading="Actions"
+                className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted-foreground"
+              >
                 <Command.Item value="sign out logout" onSelect={() => run(() => logout.mutate())} className={itemClass}>
                   <LogOut aria-hidden /> Sign out
                 </Command.Item>
