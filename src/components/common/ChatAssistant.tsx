@@ -1,0 +1,278 @@
+import { Bot, GripHorizontal, GripVertical, MessageCircle, Send, Sparkles, X } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { Link } from 'react-router'
+import { COURSE_CATALOG } from '@/features/courses/data/courseCatalog'
+
+type ChatMessage = {
+  id: number
+  role: 'assistant' | 'user'
+  text: string
+  courseId?: string
+  contactLink?: boolean
+}
+
+type ResizeStart = {
+  axis: 'width' | 'height'
+  startX: number
+  startY: number
+  startSize: number
+}
+
+const QUICK_PROMPTS = ['Explore courses', 'Are classes free?', 'How can I contact you?']
+
+function getReply(message: string): Omit<ChatMessage, 'id' | 'role'> {
+  const normalized = message.toLowerCase()
+  const course = COURSE_CATALOG.find((item) =>
+    [item.title.toLowerCase(), item.id.toLowerCase()].some((term) => normalized.includes(term)),
+  )
+
+  if (course) {
+    return {
+      text: `${course.description} Open the course page to see its learning path.`,
+      courseId: course.id,
+    }
+  }
+
+  if (/free|class|fee|cost/.test(normalized)) {
+    return {
+      text: 'The reported open classes at NIT Ghat and Gandhi Maidan are free. Online course pages may show demo enrollment; no payment is processed here.',
+    }
+  }
+
+  if (/contact|help|support|enquir/.test(normalized)) {
+    return {
+      text: 'You can send an enquiry using the contact form on the home page.',
+      contactLink: true,
+    }
+  }
+
+  if (/course|exam|study|upsc|bpsc|neet|jee|ssc/.test(normalized)) {
+    return {
+      text: `We have courses for ${COURSE_CATALOG.map((item) => item.title).join(', ')}. Ask about a course by name and I can point you to its details.`,
+    }
+  }
+
+  return {
+    text: 'I can help you explore courses, find information about classes, or reach the enquiry form. What would you like to know?',
+  }
+}
+
+export function ChatAssistant() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [input, setInput] = useState('')
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 0,
+      role: 'assistant',
+      text: 'Hi! I’m Ganga Guide. Ask me about courses, classes, or getting in touch.',
+    },
+  ])
+  const nextMessageId = useRef(1)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const messagesRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLElement>(null)
+  const resizeStart = useRef<ResizeStart | null>(null)
+  const [panelSize, setPanelSize] = useState<{ width?: number; height?: number }>({})
+
+  useEffect(() => {
+    if (isOpen) inputRef.current?.focus()
+  }, [isOpen])
+
+  useEffect(() => {
+    messagesRef.current?.scrollTo({ top: messagesRef.current.scrollHeight, behavior: 'smooth' })
+  }, [messages, isOpen])
+
+  function sendMessage(value: string) {
+    const text = value.trim()
+    if (!text) return
+
+    const userMessageId = nextMessageId.current++
+    const assistantMessageId = nextMessageId.current++
+    const reply = getReply(text)
+    setMessages((current) => [
+      ...current,
+      { id: userMessageId, role: 'user', text },
+      { id: assistantMessageId, role: 'assistant', ...reply },
+    ])
+    setInput('')
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    sendMessage(input)
+  }
+
+  function startResize(event: ReactPointerEvent<HTMLButtonElement>, axis: ResizeStart['axis']) {
+    const panel = panelRef.current
+    if (!panel) return
+
+    event.preventDefault()
+    resizeStart.current = {
+      axis,
+      startX: event.clientX,
+      startY: event.clientY,
+      startSize: axis === 'width' ? panel.getBoundingClientRect().width : panel.getBoundingClientRect().height,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function resizePanel(event: ReactPointerEvent<HTMLButtonElement>) {
+    const start = resizeStart.current
+    if (!start) return
+
+    const maxWidth = Math.min(576, window.innerWidth - 16)
+    const maxHeight = window.innerHeight - 96
+    const maxSize = start.axis === 'width' ? maxWidth : maxHeight
+    const minSize = Math.min(288, maxSize)
+    const delta = start.axis === 'width' ? start.startX - event.clientX : start.startY - event.clientY
+    const size = Math.max(minSize, Math.min(maxSize, start.startSize + delta))
+
+    setPanelSize((current) => ({ ...current, [start.axis]: size }))
+  }
+
+  function stopResize() {
+    resizeStart.current = null
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 z-[70] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+      <section
+        aria-label="Ganga Guide chat"
+        aria-modal="false"
+        className={`chat-glass-panel chat-resizable-panel ${isOpen ? 'flex' : 'hidden'} relative h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-white/80 bg-white/45 text-slate-800 shadow-[0_24px_70px_-20px_rgba(29,43,66,0.32)] backdrop-blur-2xl dark:border-white/15 dark:bg-[#202123]/55 dark:text-[#ececec]`}
+        ref={panelRef}
+        role="dialog"
+        style={{ width: panelSize.width, height: panelSize.height }}
+      >
+        <button
+          aria-label="Resize chat width"
+          className="absolute left-0 top-1/2 z-20 flex h-12 w-4 -translate-y-1/2 touch-none cursor-ew-resize items-center justify-center rounded-r-md border border-l-0 border-slate-500/15 bg-white/35 text-slate-500/70 hover:bg-white/70 hover:text-slate-700 dark:border-white/10 dark:bg-black/15 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
+          onPointerCancel={stopResize}
+          onPointerDown={(event) => startResize(event, 'width')}
+          onPointerMove={resizePanel}
+          onPointerUp={stopResize}
+          title="Drag this side handle left or right to resize"
+          type="button"
+        >
+          <GripVertical aria-hidden size={12} />
+        </button>
+        <button
+          aria-label="Resize chat height"
+          className="absolute left-1/2 top-0 z-20 flex h-4 w-12 -translate-x-1/2 touch-none cursor-ns-resize items-center justify-center rounded-b-md border border-t-0 border-slate-500/15 bg-white/35 text-slate-500/70 hover:bg-white/70 hover:text-slate-700 dark:border-white/10 dark:bg-black/15 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
+          onPointerCancel={stopResize}
+          onPointerDown={(event) => startResize(event, 'height')}
+          onPointerMove={resizePanel}
+          onPointerUp={stopResize}
+          title="Drag this top handle up or down to resize"
+          type="button"
+        >
+          <GripHorizontal aria-hidden size={12} />
+        </button>
+          <header className="chat-glass-header flex items-center justify-between border-b border-slate-900/10 bg-white/30 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.025]">
+            <div className="flex items-center gap-3">
+              <span className="flex size-9 items-center justify-center rounded-full bg-white/70 text-slate-700 shadow-sm ring-1 ring-slate-900/5 dark:bg-white/10 dark:text-[#ececec] dark:ring-white/10">
+                <Bot aria-hidden size={19} />
+              </span>
+              <div>
+                <p className="text-sm font-semibold">Ganga Guide</p>
+                <p className="text-xs text-slate-600 dark:text-white/55">Course &amp; site assistant</p>
+              </div>
+            </div>
+            <button
+              aria-label="Close chat"
+              className="flex size-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-900/5 hover:text-slate-900 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
+              onClick={() => setIsOpen(false)}
+              type="button"
+            >
+              <X aria-hidden size={18} />
+            </button>
+          </header>
+
+          <div
+            aria-live="polite"
+            className="flex-1 space-y-3 overflow-y-auto p-4"
+            ref={messagesRef}
+          >
+            {messages.map((message) => (
+              <div
+                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                key={message.id}
+              >
+                <div
+                  className={`max-w-[88%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
+                    message.role === 'user'
+                      ? 'rounded-br-md bg-[#dce6f4]/85 text-[#26364d] dark:bg-[#e5ebf3] dark:text-[#202123]'
+                      : 'rounded-bl-md bg-white/50 text-slate-700 shadow-sm ring-1 ring-slate-900/[0.04] dark:bg-white/[0.07] dark:text-white/85'
+                  }`}
+                >
+                  <p>{message.text}</p>
+                  {message.courseId && (
+                    <Link
+                      className="mt-2 inline-flex items-center gap-1 font-medium text-[#526176] underline underline-offset-4 hover:text-[#26364d] dark:text-[#c5d0df] dark:hover:text-white"
+                      to={`/courses/${message.courseId}`}
+                    >
+                      View course
+                    </Link>
+                  )}
+                  {message.contactLink && (
+                    <a
+                      className="mt-2 inline-block font-medium text-[#526176] underline underline-offset-4 hover:text-[#26364d] dark:text-[#c5d0df] dark:hover:text-white"
+                      href="/#contact"
+                    >
+                      Go to enquiry form
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {messages.length === 1 && (
+            <div className="flex flex-wrap gap-2 px-4 pb-3">
+              {QUICK_PROMPTS.map((prompt) => (
+                <button
+                  className="rounded-full border border-slate-900/10 bg-white/20 px-2.5 py-1.5 text-xs text-slate-600 transition hover:border-slate-900/20 hover:bg-white/65 hover:text-slate-900 dark:border-white/10 dark:bg-transparent dark:text-white/70 dark:hover:border-white/25 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                  key={prompt}
+                  onClick={() => sendMessage(prompt)}
+                  type="button"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form className="flex items-center gap-2 border-t border-slate-900/10 p-3 dark:border-white/10" onSubmit={handleSubmit}>
+            <input
+              aria-label="Type your message"
+              autoComplete="off"
+              className="h-10 min-w-0 flex-1 rounded-xl border border-slate-900/10 bg-white/35 px-3 text-sm text-slate-800 outline-none placeholder:text-slate-500 focus:border-slate-500/50 dark:border-white/10 dark:bg-black/20 dark:text-white dark:placeholder:text-white/40 dark:focus:border-white/30"
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="Ask a question..."
+              ref={inputRef}
+              value={input}
+            />
+            <button
+              aria-label="Send message"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={!input.trim()}
+              type="submit"
+            >
+              <Send aria-hidden size={16} />
+            </button>
+          </form>
+      </section>
+
+      <button
+        aria-expanded={isOpen}
+        aria-label={isOpen ? 'Close Ganga Guide chat' : 'Open Ganga Guide chat'}
+        className="chat-glass-launcher relative flex size-14 items-center justify-center rounded-full border border-white/80 bg-white/40 text-slate-700 shadow-xl shadow-slate-900/15 ring-1 ring-slate-900/5 backdrop-blur-xl transition hover:scale-105 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-500 dark:border-white/15 dark:bg-[#e5ebf3]/70 dark:text-[#202123] dark:ring-white/10 dark:hover:bg-[#e5ebf3]"
+        onClick={() => setIsOpen((open) => !open)}
+        type="button"
+      >
+        {isOpen ? <X aria-hidden size={22} /> : <MessageCircle aria-hidden size={23} />}
+        {!isOpen && <Sparkles aria-hidden className="absolute -right-0.5 -top-0.5 text-slate-500 dark:text-white" size={13} />}
+      </button>
+    </div>
+  )
+}

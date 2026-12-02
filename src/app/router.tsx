@@ -3,6 +3,7 @@ import { RouteFallback } from '@/components/common/FullPageLoader'
 import type { RouteHandle } from '@/components/common/Breadcrumbs'
 import { NAVIGATION } from '@/constants/navigation'
 import { ROLE_HOME, ROLE_LABEL, type Role } from '@/constants/roles'
+import { ChatAssistant } from '@/components/common/ChatAssistant'
 import { GuestOnly, RequireAuth, RequireRole } from '@/features/auth/components/guards'
 import {
   ForbiddenPage,
@@ -63,7 +64,12 @@ const ROLES: Role[] = ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER', 'STUDENT', 'PAR
 
 export const router = createBrowserRouter([
   {
-    element: <Outlet />,
+    element: (
+      <>
+        <Outlet />
+        <ChatAssistant />
+      </>
+    ),
     errorElement: <RouteErrorPage />,
     hydrateFallbackElement: <RouteFallback />,
     children: [

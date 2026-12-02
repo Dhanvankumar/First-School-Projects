@@ -587,9 +587,14 @@
 
 .public-hero-note {
   display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.8rem;
   margin-top: 2.7rem;
+  border: 1px solid var(--public-line);
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+  background: color-mix(in srgb, var(--public-paper) 70%, transparent);
 }
 
 .public-note-icon,
@@ -2854,14 +2859,92 @@ html.dark .public-home .public-footer {
   max-width: 1440px;
   min-height: 72px;
   margin-inline: auto;
-  border: 1px solid var(--public-line);
+  border: 1px solid rgb(255 255 255 / 82%);
   border-radius: 1.5rem;
   padding-inline: clamp(1.25rem, 3vw, 3rem);
-  background: color-mix(in srgb, var(--public-paper) 72%, transparent);
-  background-image: none;
-  box-shadow: 0 12px 36px rgb(0 0 0 / 14%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  background: color-mix(in srgb, var(--public-paper) 52%, transparent);
+  background-image:
+    linear-gradient(108deg, rgb(255 255 255 / 86%), rgb(255 255 255 / 16%) 38%, transparent 62%, rgb(220 230 244 / 40%)),
+    linear-gradient(175deg, rgb(255 255 255 / 32%), transparent 58%);
+  box-shadow:
+    0 20px 52px rgb(38 54 77 / 19%),
+    inset 0 1px 0 rgb(255 255 255 / 100%),
+    inset 0 -1px 0 rgb(82 97 118 / 9%);
+  -webkit-backdrop-filter: blur(34px) saturate(205%);
+  backdrop-filter: blur(34px) saturate(205%);
+}
+
+.chat-glass-panel {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgb(255 255 255 / 68%), transparent 48%),
+    linear-gradient(145deg, rgb(255 255 255 / 18%), transparent 58%);
+  box-shadow:
+    0 28px 78px -18px rgb(29 43 66 / 38%),
+    inset 0 1px 0 rgb(255 255 255 / 100%),
+    inset 0 -1px 0 rgb(82 97 118 / 10%);
+  -webkit-backdrop-filter: blur(42px) saturate(215%) contrast(108%);
+  backdrop-filter: blur(42px) saturate(215%) contrast(108%);
+}
+
+.chat-resizable-panel {
+  min-width: min(18rem, calc(100vw - 2rem));
+  min-height: min(18rem, calc(100dvh - 6rem));
+  max-width: min(36rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 6rem);
+}
+
+.chat-glass-header {
+  background-image:
+    linear-gradient(110deg, rgb(255 255 255 / 86%), rgb(255 255 255 / 14%) 62%, rgb(220 230 244 / 28%)),
+    linear-gradient(180deg, rgb(255 255 255 / 28%), transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 100%);
+}
+
+.chat-glass-launcher {
+  background-image: linear-gradient(145deg, rgb(255 255 255 / 94%), rgb(220 230 244 / 34%));
+  box-shadow:
+    0 14px 36px rgb(38 54 77 / 23%),
+    inset 0 1px 0 rgb(255 255 255 / 100%),
+    inset 0 -1px 0 rgb(82 97 118 / 9%);
+}
+
+html.dark .public-home .public-header {
+  border-color: rgb(255 255 255 / 18%);
+  background-color: color-mix(in srgb, var(--public-paper) 58%, transparent);
+  background-image:
+    linear-gradient(108deg, rgb(255 255 255 / 14%), rgb(255 255 255 / 2%) 38%, transparent 62%, rgb(220 230 244 / 8%)),
+    linear-gradient(175deg, rgb(255 255 255 / 5%), transparent 58%);
+  box-shadow:
+    0 18px 48px rgb(0 0 0 / 30%),
+    inset 0 1px 0 rgb(255 255 255 / 15%),
+    inset 0 -1px 0 rgb(255 255 255 / 4%);
+}
+
+html.dark .chat-glass-panel {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgb(255 255 255 / 14%), transparent 48%),
+    linear-gradient(145deg, rgb(255 255 255 / 7%), transparent 58%);
+  box-shadow:
+    0 26px 72px -20px rgb(0 0 0 / 55%),
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    inset 0 -1px 0 rgb(255 255 255 / 4%);
+  -webkit-backdrop-filter: blur(42px) saturate(215%) contrast(108%);
+  backdrop-filter: blur(42px) saturate(215%) contrast(108%);
+}
+
+html.dark .chat-glass-header {
+  background-image:
+    linear-gradient(110deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 2%) 62%, rgb(220 230 244 / 5%)),
+    linear-gradient(180deg, rgb(255 255 255 / 5%), transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 15%);
+}
+
+html.dark .chat-glass-launcher {
+  background-image: linear-gradient(145deg, rgb(255 255 255 / 94%), rgb(220 230 244 / 68%));
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 35%),
+    inset 0 1px 0 rgb(255 255 255 / 100%),
+    inset 0 -1px 0 rgb(82 97 118 / 16%);
 }
 
 @media (max-width: 700px) {
@@ -2972,18 +3055,72 @@ html.dark .public-home .public-footer {
 }
 
 .public-course-card {
-  display: flex;
-  min-height: 57px;
-  align-items: center;
+  display: grid;
   gap: 0.75rem;
   border: 1px solid #d3dce8;
-  border-radius: 11px;
-  padding: 0.75rem 0.9rem;
+  border-radius: 16px;
+  padding: 0.75rem;
   background: rgb(255 255 255 / 88%);
   color: #26364d;
   font-size: 0.75rem;
   font-weight: 750;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.public-course-image {
+  position: relative;
+  display: grid;
+  height: clamp(7.5rem, 12vw, 11rem);
+  min-height: 120px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid rgb(38 54 77 / 8%);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 75% 18%, rgb(255 255 255 / 70%), transparent 48%),
+    linear-gradient(135deg, #dce6f4, #9eafc3);
+  color: #26364d;
+}
+
+.public-course-image::before {
+  position: absolute;
+  right: -3.75rem;
+  bottom: -6.5rem;
+  width: 10.5rem;
+  height: 10.5rem;
+  border: 1px solid rgb(38 54 77 / 14%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.25rem rgb(38 54 77 / 5%), 0 0 0 2.5rem rgb(38 54 77 / 4%);
+  content: '';
+}
+
+.public-course-image-placeholder {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  color: inherit;
+}
+
+.public-course-image-placeholder > span {
+  color: currentColor;
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+  opacity: 0.78;
+}
+
+.public-course-card-content {
+  display: flex;
+  min-width: 0;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.public-course-card-title {
+  min-width: 0;
+  line-height: 1.4;
 }
 
 .public-course-card:hover {
@@ -2998,13 +3135,13 @@ html.dark .public-home .public-footer {
   font-weight: 800;
 }
 
-.public-course-card > svg {
+.public-course-card-content > svg {
   margin-left: auto;
   color: #718096;
   transition: color 180ms ease, transform 180ms ease;
 }
 
-.public-course-card:hover > svg {
+.public-course-card:hover .public-course-card-content > svg {
   color: #26364d;
   transform: translate(2px, -2px);
 }
@@ -3034,11 +3171,24 @@ html.dark .public-course-card {
   color: #e5eaf0;
 }
 
+html.dark .public-course-image {
+  border-color: rgb(220 230 244 / 12%);
+  background:
+    radial-gradient(ellipse at 75% 18%, rgb(220 230 244 / 18%), transparent 48%),
+    linear-gradient(135deg, #303e52, #202123);
+  color: #dce6f4;
+}
+
+html.dark .public-course-image::before {
+  border-color: rgb(220 230 244 / 16%);
+  box-shadow: 0 0 0 1.25rem rgb(220 230 244 / 5%), 0 0 0 2.5rem rgb(220 230 244 / 3%);
+}
+
 html.dark .public-course-card:hover {
   border-color: #718096;
 }
 
-html.dark .public-course-card:hover > svg {
+html.dark .public-course-card:hover .public-course-card-content > svg {
   color: #dce6f4;
 }
 
@@ -4549,14 +4699,6 @@ html.dark .public-home {
 }
 
 html.dark .public-home .public-hero {
-  width: calc(100% - clamp(2rem, 8vw, 8rem));
-  max-width: 1440px;
-  min-height: 620px;
-  margin: 1.25rem auto 0;
-  overflow: hidden;
-  border: 1px solid var(--public-line);
-  border-radius: 28px;
-  padding: 4.5rem clamp(2rem, 7vw, 6rem) 5rem;
   background:
     radial-gradient(ellipse at 82% 35%, rgb(82 97 118 / 18%), transparent 30rem),
     linear-gradient(140deg, #202123 0%, #191A1B 78%);
@@ -4565,7 +4707,6 @@ html.dark .public-home .public-hero {
 
 html.dark .public-home .public-hero h1 {
   color: #ececec;
-  font-size: clamp(3rem, 5.4vw, 5.1rem);
 }
 
 html.dark .public-home .public-hero h1 span,
@@ -4582,10 +4723,6 @@ html.dark .public-home .public-event-label {
 }
 
 html.dark .public-home .public-hero-note {
-  width: fit-content;
-  border: 1px solid var(--public-line);
-  border-radius: 14px;
-  padding: 0.75rem 0.9rem;
   background: rgb(255 255 255 / 3%);
 }
 
@@ -4615,76 +4752,9 @@ html.dark .public-home .public-scroll-cue {
   color: var(--public-primary);
 }
 
-@media (max-width: 1000px) {
-  html.dark .public-home .public-hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-    padding-inline: clamp(2rem, 5vw, 3.5rem);
-  }
-}
-
-@media (max-width: 700px) {
-  html.dark .public-home .public-hero {
-    width: calc(100% - 1rem);
-    min-height: 0;
-    grid-template-columns: 1fr;
-    margin-top: 0.75rem;
-    border-radius: 22px;
-    padding: 2.5rem 1.25rem 4rem;
-  }
-
-  html.dark .public-home .public-hero h1 {
-    font-size: clamp(2.8rem, 12vw, 4.2rem);
-  }
-
-  html.dark .public-home .public-hero-art {
-    min-height: 340px;
-    margin-top: 0.75rem;
-  }
-
-  html.dark .public-home .public-portrait-wrap {
-    width: min(67vw, 290px);
-  }
-}
-
-@media (max-width: 420px) {
-  html.dark .public-home .public-hero {
-    padding-inline: 1rem;
-  }
-
-  html.dark .public-home .public-hero-actions {
-    gap: 0.85rem;
-  }
-}
-
 html.dark .public-home .public-hero {
-  width: 100%;
-  max-width: none;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  padding-inline: clamp(2rem, 11vw, 9rem);
   background: #191A1B;
   box-shadow: none;
-}
-
-@media (max-width: 1000px) {
-  html.dark .public-home .public-hero {
-    padding-inline: clamp(2rem, 7vw, 4.5rem);
-  }
-}
-
-@media (max-width: 700px) {
-  html.dark .public-home .public-hero {
-    width: 100%;
-    border-radius: 0;
-    padding-inline: 1.25rem;
-  }
-}
-
-@media (max-width: 420px) {
-  html.dark .public-home .public-hero {
-    padding-inline: 1rem;
-  }
 }
 
 body::after {
@@ -4704,27 +4774,82 @@ body {
   position: relative;
 }
 
-html.dark .public-home .public-hero h1 {
-  font-weight: 650;
-  letter-spacing: -0.06em;
-  line-height: 1;
-}
-
 html.dark .public-home .public-hero h1 span {
   color: #aebccd;
   background: linear-gradient(100deg, #dce6f4 0%, #aebccd 58%, #9299a1 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+html.dark .public-home .public-hero-description {
+  color: #b5b9bd;
+}
+
+.public-home .public-hero {
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  padding-inline: clamp(2rem, 11vw, 9rem);
+}
+
+.public-home .public-hero h1 {
+  font-size: clamp(3rem, 5.4vw, 5.1rem);
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.public-home .public-hero h1 span {
   font-family: 'Manrope Variable', 'Inter Variable', sans-serif;
   font-style: italic;
   font-weight: 600;
   letter-spacing: -0.045em;
 }
 
-html.dark .public-home .public-hero-description {
-  color: #b5b9bd;
+.public-home .public-hero-description {
   font-size: clamp(0.95rem, 1.1vw, 1.02rem);
   letter-spacing: 0.005em;
   line-height: 1.9;
+}
+
+@media (max-width: 1000px) {
+  .public-home .public-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    padding-inline: clamp(2rem, 7vw, 4.5rem);
+  }
+}
+
+@media (max-width: 700px) {
+  .public-home .public-hero {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    margin-top: 0.75rem;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+
+  .public-home .public-hero h1 {
+    font-size: clamp(2.8rem, 12vw, 4.2rem);
+  }
+
+  .public-home .public-hero-art {
+    min-height: 340px;
+    margin-top: 0.75rem;
+  }
+
+  .public-home .public-portrait-wrap {
+    width: min(67vw, 290px);
+  }
+}
+
+@media (max-width: 420px) {
+  .public-home .public-hero {
+    padding-inline: 1rem;
+  }
+
+  .public-home .public-hero-actions {
+    gap: 0.85rem;
+  }
 }

@@ -7,6 +7,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Heart,
+  Image as ImageIcon,
   Laptop,
   Mail,
   MessageCircle,
@@ -156,10 +157,16 @@ export function PublicHomePage() {
           <div className="public-portrait-wrap">
             <img src="/arun-sir-hero.png" alt="Arun Sir holding a microphone" className="public-portrait" />
           </div>
-          <div className="public-art-tag">
+          <a
+            href="https://www.google.com/search?q=Arun+Kumar+Arun+Sir+Ganga+Ghaat+Patna"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="public-art-tag"
+            aria-label="Search Google for Arun Kumar, Arun Sir"
+          >
             <span className="public-art-tag-icon"><Sparkles size={17} aria-hidden /></span>
-            <span><strong>Learn with purpose</strong><small>Grow with confidence</small></span>
-          </div>
+            <span><strong>Arun Kumar</strong><small>Former IAS · Educator</small></span>
+          </a>
           <span className="public-art-spark public-art-spark-one">✳</span>
           <span className="public-art-spark public-art-spark-two">✦</span>
         </div>
@@ -185,6 +192,14 @@ export function PublicHomePage() {
             Maidan in Patna, and extends learning through the Arun Sir Ganga Ghaat app and website.
           </p>
           <div className="public-about-links">
+            <a
+              href="https://www.google.com/search?q=Arun+Kumar+Arun+Sir+Ganga+Ghaat+Patna"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="public-text-link"
+            >
+              Learn more about Arun Sir on Google <ArrowUpRight size={16} aria-hidden />
+            </a>
             <a href="https://www.arunsirgangaghat.org/" target="_blank" rel="noreferrer" className="public-text-link">
               Visit the website <ArrowRight size={16} aria-hidden />
             </a>
@@ -257,9 +272,17 @@ export function PublicHomePage() {
           {COURSE_CATALOG.map((course, index) => (
             <li key={course.id}>
               <Link className="public-course-card" to={`/courses/${course.id}`} aria-label={`Explore ${course.title} course`}>
-                <span className="public-course-number">{String(index + 1).padStart(2, '0')}</span>
-                <span>{course.title}</span>
-                <ArrowUpRight size={16} aria-hidden />
+                <span className="public-course-image" aria-hidden="true">
+                  <span className="public-course-image-placeholder">
+                    <ImageIcon size={28} strokeWidth={1.5} />
+                    <span>{course.category}</span>
+                  </span>
+                </span>
+                <span className="public-course-card-content">
+                  <span className="public-course-number">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="public-course-card-title">{course.title}</span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </span>
               </Link>
             </li>
           ))}
