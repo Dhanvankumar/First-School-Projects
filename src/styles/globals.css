@@ -67,59 +67,59 @@
 }
 
 /*
- * Slate-navy theme with silver-gray accents.
+ * Graphite theme with ice-gray surfaces and lime accents.
  */
 .dark {
   --background: #191A1B;
   --foreground: #ececec;
-  --card: #202123;
+  --card: #222325;
   --card-foreground: #ececec;
   --popover: #242628;
   --popover-foreground: #ececec;
 
-  --primary: #ececec;
+  --primary: #a7b094;
   --primary-foreground: #191A1B;
   --secondary: #252729;
   --secondary-foreground: #ececec;
   --muted: #252729;
-  --muted-foreground: #aaaeb2;
+  --muted-foreground: #aeb2b7;
   --accent: #303234;
   --accent-foreground: #ececec;
 
-  --gold: #ececec;
+  --gold: #a7b094;
   --gold-foreground: #191A1B;
-  --gold-soft: rgb(236 236 236 / 10%);
-  --lime: #aaaeb2;
-  --lime-soft: rgb(236 236 236 / 8%);
+  --gold-soft: rgb(167 176 148 / 12%);
+  --lime: #a7b094;
+  --lime-soft: rgb(167 176 148 / 10%);
 
-  --destructive: #7a5555;
-  --destructive-foreground: #f1ede4;
-  --success: #9da58f;
-  --success-soft: rgb(157 165 143 / 12%);
-  --warning: #b29a72;
-  --warning-soft: rgb(178 154 114 / 12%);
-  --info: #aaaeb2;
+  --destructive: #c66b6b;
+  --destructive-foreground: #191A1B;
+  --success: #a7b094;
+  --success-soft: rgb(167 176 148 / 12%);
+  --warning: #d3b36b;
+  --warning-soft: rgb(211 179 107 / 12%);
+  --info: #aeb2b7;
 
   --border: #343638;
   --input: #3b3d40;
-  --ring: #ececec;
+  --ring: #a7b094;
 
   --sidebar: #191A1B;
   --sidebar-foreground: #ececec;
-  --sidebar-muted: #aaaeb2;
+  --sidebar-muted: #aeb2b7;
   --sidebar-accent: #292b2d;
   --sidebar-border: #343638;
 
-  --chart-1: #ececec;
-  --chart-2: #aaaeb2;
-  --chart-3: #85898d;
-  --chart-4: #606366;
+  --chart-1: #a7b094;
+  --chart-2: #ececec;
+  --chart-3: #aeb2b7;
+  --chart-4: #777b7e;
   --chart-5: #45474a;
 
   --shadow-card: 0 8px 24px rgb(0 0 0 / 32%), 0 0 0 1px rgb(255 255 255 / 3%);
   --page-gradient: linear-gradient(135deg, #191A1B 0%, #1d1f20 45%, #242628 100%);
   --hero-gradient: linear-gradient(120deg, #191A1B 0%, #242628 55%, #191A1B 100%);
-  --card-gradient: linear-gradient(145deg, rgb(255 255 255 / 5%), rgb(0 0 0 / 8%));
+  --card-gradient: linear-gradient(145deg, rgb(255 255 255 / 5%), rgb(167 176 148 / 2%));
 }
 
 @theme inline {
@@ -4688,19 +4688,19 @@ html.dark .public-home {
   --public-muted: #aeb2b7;
   --public-line: rgb(236 236 236 / 12%);
   --public-paper: #191A1B;
-  --public-primary: #dce6f4;
-  --public-accent: #aebccd;
+  --public-primary: #a7b094;
+  --public-accent: #a7b094;
   --public-soft: #252729;
   --public-section-surface: #202123;
-  --public-surface: #202123;
-  --public-hover-glow: 0 0 18px rgb(220 230 244 / 12%), 0 10px 30px rgb(0 0 0 / 28%);
+  --public-surface: #222325;
+  --public-hover-glow: 0 0 18px rgb(167 176 148 / 6%), 0 10px 30px rgb(0 0 0 / 28%);
   background: #191A1B;
   color: var(--public-ink);
 }
 
 html.dark .public-home .public-hero {
   background:
-    radial-gradient(ellipse at 82% 35%, rgb(82 97 118 / 18%), transparent 30rem),
+    radial-gradient(ellipse at 82% 35%, rgb(167 176 148 / 5%), transparent 30rem),
     linear-gradient(140deg, #202123 0%, #191A1B 78%);
   box-shadow: 0 24px 64px rgb(0 0 0 / 24%);
 }
@@ -4712,7 +4712,7 @@ html.dark .public-home .public-hero h1 {
 html.dark .public-home .public-hero h1 span,
 html.dark .public-home .public-section h2 span,
 html.dark .public-home .public-social h2 span {
-  color: #aeb2b7;
+  color: #a7b094;
 }
 
 html.dark .public-home .public-eyebrow,
@@ -4775,8 +4775,8 @@ body {
 }
 
 html.dark .public-home .public-hero h1 span {
-  color: #aebccd;
-  background: linear-gradient(100deg, #dce6f4 0%, #aebccd 58%, #9299a1 100%);
+  color: #a7b094;
+  background: linear-gradient(100deg, #bcc4aa 0%, #a7b094 58%, #929e7a 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -4784,6 +4784,45 @@ html.dark .public-home .public-hero h1 span {
 
 html.dark .public-home .public-hero-description {
   color: #b5b9bd;
+}
+
+html.dark .public-courses {
+  background:
+    radial-gradient(circle at 90% 12%, rgb(167 176 148 / 5%), transparent 22rem),
+    #191A1B;
+}
+
+html.dark .public-course-list-heading h3,
+html.dark .public-course-card {
+  color: #ececec;
+}
+
+html.dark .public-course-list-heading > span,
+html.dark .public-course-number,
+html.dark .public-course-card:hover .public-course-card-content > svg {
+  color: #a7b094;
+}
+
+html.dark .public-course-card {
+  border-color: #343638;
+  background: #222325;
+}
+
+html.dark .public-course-image {
+  border-color: rgb(236 236 236 / 12%);
+  background:
+    radial-gradient(ellipse at 75% 18%, rgb(167 176 148 / 6%), transparent 48%),
+    linear-gradient(135deg, #303234, #202123);
+  color: #a7b094;
+}
+
+html.dark .public-course-image::before {
+  border-color: rgb(167 176 148 / 14%);
+  box-shadow: 0 0 0 1.25rem rgb(167 176 148 / 4%), 0 0 0 2.5rem rgb(167 176 148 / 2%);
+}
+
+html.dark .public-course-card:hover {
+  border-color: #a7b094;
 }
 
 .public-home .public-hero {
