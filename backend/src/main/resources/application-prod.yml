@@ -1,0 +1,7 @@
+# Production: PostgreSQL via DATABASE_URL / DATABASE_USERNAME / DATABASE_PASSWORD, JWT_SECRET required.
+app:
+  seed-demo-data: false
+
+logging:
+  level:
+    root: info

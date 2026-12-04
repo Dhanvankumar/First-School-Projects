@@ -71,6 +71,8 @@ Added in later phases when first needed: `@tanstack/react-virtual` (Phase 6 stud
 
 ## 3. Folder structure
 
+The repository has two parts: `frontend/` (this React app) and `backend/` (the Spring Boot API). Paths below are inside `frontend/`.
+
 ```
 src/
   app/
@@ -266,6 +268,9 @@ Parent:       child switcher → attendance calendar → progress & latest resul
 | GET | `/dashboard/summary` | — | `{ title, subtitle, cards: [{ key, label, value, previous, format }] }`, scoped to the caller |
 | GET | `/students/me/activity` | — | `StudentActivitySummary` for the authenticated student |
 | PUT | `/students/me/courses/{courseId}/lessons/{lessonId}/progress` | `{ completed?, watchedSeconds? }` | Updated `StudentActivitySummary`; `watchedSeconds` is cumulative for that lesson |
+| POST | `/chat` (public, rate-limited) | `{ messages: [{ role: 'user' \| 'assistant', text }] }` | Ganga Guide reply streamed as `text/plain`; 503 when no Claude API key is configured |
+
+This contract is implemented by the Spring Boot service in [`backend/`](../backend/README.md).
 
 Errors use `application/problem+json` (`ProblemDetail`) with an optional `errors` map for validation. Dates are ISO-8601 strings, and percentages are numbers from 0 to 100.
 

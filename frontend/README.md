@@ -4,7 +4,7 @@ Frontend for the multi-school management platform: one Super Admin manages many 
 
 **Stack:** React 19 with the React Compiler · TypeScript 7 (strict) · Vite 8 · Tailwind CSS 4 · Radix UI (shadcn-style components) · React Router 8 · TanStack Query 5 · TanStack Table 9 · Zustand 5 · React Hook Form + Zod 4 · Recharts 3 · Axios.
 
-Architecture, routing, auth flow, design tokens and the API contract are in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+Architecture, routing, auth flow, design tokens and the API contract are in **[docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)**.
 
 ## Run it
 
@@ -24,7 +24,7 @@ With mocks on, sign in with any of these accounts, password `Password@123`:
 | student@asgg.in | Student |
 | parent@asgg.in | Parent |
 
-To use the real Spring Boot API, set `VITE_ENABLE_MOCKS=false` and point `VITE_DEV_PROXY_TARGET` at it (default `http://localhost:8080`). Vite proxies `/api` there, so cookies stay same-origin.
+To use the real Spring Boot API in [`../backend`](../backend/README.md), start it, then set `VITE_ENABLE_MOCKS=false` and point `VITE_DEV_PROXY_TARGET` at it (default `http://localhost:8080`). Vite proxies `/api` there, so cookies stay same-origin.
 
 ## Scripts
 

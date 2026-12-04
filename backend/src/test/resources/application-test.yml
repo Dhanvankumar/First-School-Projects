@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:asgg-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+
+server:
+  forward-headers-strategy: none
+
+app:
+  security:
+    cookie-secure: false
+    # Zero grace, so tests can prove that replaying a rotated refresh token is rejected.
+    refresh-reuse-grace: 0s
+  seed-demo-data: true
+  rate-limit:
+    login-per-minute: 1000
+    refresh-per-minute: 1000
+    chat-per-minute: 1000

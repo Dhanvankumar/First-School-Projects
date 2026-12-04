@@ -1,0 +1,37 @@
+# Production-like stack: PostgreSQL + the API.
+#   cd backend && docker compose up --build
+# Needs JWT_SECRET, DATABASE_PASSWORD (and optionally ANTHROPIC_API_KEY, BOOTSTRAP_ADMIN_*) in
+# backend/.env or the shell environment.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: asgg
+      POSTGRES_USER: asgg
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U asgg -d asgg"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/asgg
+      DATABASE_USERNAME: asgg
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
