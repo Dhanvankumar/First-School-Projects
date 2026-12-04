@@ -1,6 +1,7 @@
-import { Bot, GripHorizontal, GripVertical, MessageCircle, Send, Sparkles, X } from 'lucide-react'
+import { Bot, GripHorizontal, GripVertical, Loader2, MessageCircle, Send, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link } from 'react-router'
+import { env } from '@/constants/env'
 import { COURSE_CATALOG } from '@/features/courses/data/courseCatalog'
 
 type ChatMessage = {
@@ -19,6 +20,42 @@ type ResizeStart = {
 }
 
 const QUICK_PROMPTS = ['Explore courses', 'Are classes free?', 'How can I contact you?']
+// Spring Boot streams the Claude reply as plain text; the API key stays on the server.
+const CHAT_ENDPOINT = `${env.apiBaseUrl}/chat`
+
+function findCourseId(text: string) {
+  const normalized = text.toLowerCase()
+  return COURSE_CATALOG.find((item) =>
+    [item.title.toLowerCase(), item.id.toLowerCase()].some((term) => normalized.includes(term)),
+  )?.id
+}
+
+function mentionsEnquiry(text: string) {
+  return /enquiry|inquiry|contact/i.test(text)
+}
+
+async function streamAiReply(history: ChatMessage[], onText: (text: string) => void, signal: AbortSignal) {
+  const response = await fetch(CHAT_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: history.map(({ role, text }) => ({ role, text })) }),
+    signal,
+  })
+  if (!response.ok || !response.body) throw new Error(`Chat request failed: ${response.status}`)
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let text = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    text += decoder.decode(value, { stream: true })
+    onText(text)
+  }
+  text += decoder.decode()
+  onText(text)
+  return text
+}
 
 function getReply(message: string): Omit<ChatMessage, 'id' | 'role'> {
   const normalized = message.toLowerCase()
@@ -67,6 +104,8 @@ export function ChatAssistant() {
       text: 'Hi! I’m Ganga Guide. Ask me about courses, classes, or getting in touch.',
     },
   ])
+  const [isReplying, setIsReplying] = useState(false)
+  const abortRef = useRef<AbortController | null>(null)
   const nextMessageId = useRef(1)
   const inputRef = useRef<HTMLInputElement>(null)
   const messagesRef = useRef<HTMLDivElement>(null)
@@ -82,19 +121,42 @@ export function ChatAssistant() {
     messagesRef.current?.scrollTo({ top: messagesRef.current.scrollHeight, behavior: 'smooth' })
   }, [messages, isOpen])
 
-  function sendMessage(value: string) {
-    const text = value.trim()
-    if (!text) return
+  useEffect(() => () => abortRef.current?.abort(), [])
 
-    const userMessageId = nextMessageId.current++
+  async function sendMessage(value: string) {
+    const text = value.trim()
+    if (!text || isReplying) return
+
+    const userMessage: ChatMessage = { id: nextMessageId.current++, role: 'user', text }
     const assistantMessageId = nextMessageId.current++
-    const reply = getReply(text)
-    setMessages((current) => [
-      ...current,
-      { id: userMessageId, role: 'user', text },
-      { id: assistantMessageId, role: 'assistant', ...reply },
-    ])
+    // The greeting is UI-only; the conversation sent to the model starts with the visitor.
+    const history = [...messages.slice(1), userMessage]
+    const updateAssistant = (patch: Partial<ChatMessage>) =>
+      setMessages((current) =>
+        current.map((message) => (message.id === assistantMessageId ? { ...message, ...patch } : message)),
+      )
+
+    setMessages((current) => [...current, userMessage, { id: assistantMessageId, role: 'assistant', text: '' }])
     setInput('')
+    setIsReplying(true)
+
+    const controller = new AbortController()
+    abortRef.current = controller
+    try {
+      const reply = await streamAiReply(history, (partial) => updateAssistant({ text: partial }), controller.signal)
+      updateAssistant({
+        text: reply.trim() || getReply(text).text,
+        courseId: findCourseId(`${text} ${reply}`),
+        contactLink: mentionsEnquiry(reply),
+      })
+    } catch (error) {
+      if (controller.signal.aborted) return
+      console.warn('Ganga Guide AI unavailable, using offline replies.', error)
+      updateAssistant(getReply(text))
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null
+      setIsReplying(false)
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -205,7 +267,14 @@ export function ChatAssistant() {
                       : 'rounded-bl-md bg-white/50 text-slate-700 shadow-sm ring-1 ring-slate-900/[0.04] dark:bg-white/[0.07] dark:text-white/85'
                   }`}
                 >
-                  <p>{message.text}</p>
+                  {message.text ? (
+                    <p className="whitespace-pre-line">{message.text}</p>
+                  ) : (
+                    <p className="flex items-center gap-2 text-slate-500 dark:text-white/55">
+                      <Loader2 aria-hidden className="animate-spin" size={14} />
+                      Typing…
+                    </p>
+                  )}
                   {message.courseId && (
                     <Link
                       className="mt-2 inline-flex items-center gap-1 font-medium text-[#526176] underline underline-offset-4 hover:text-[#26364d] dark:text-[#c5d0df] dark:hover:text-white"
@@ -233,6 +302,7 @@ export function ChatAssistant() {
                 <button
                   className="rounded-full border border-slate-900/10 bg-white/20 px-2.5 py-1.5 text-xs text-slate-600 transition hover:border-slate-900/20 hover:bg-white/65 hover:text-slate-900 dark:border-white/10 dark:bg-transparent dark:text-white/70 dark:hover:border-white/25 dark:hover:bg-white/[0.06] dark:hover:text-white"
                   key={prompt}
+                  disabled={isReplying}
                   onClick={() => sendMessage(prompt)}
                   type="button"
                 >
@@ -255,7 +325,7 @@ export function ChatAssistant() {
             <button
               aria-label="Send message"
               className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={!input.trim()}
+              disabled={!input.trim() || isReplying}
               type="submit"
             >
               <Send aria-hidden size={16} />
