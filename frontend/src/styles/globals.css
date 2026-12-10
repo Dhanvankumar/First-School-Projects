@@ -2963,6 +2963,20 @@ html.dark .login-backdrop {
     var(--page-gradient);
 }
 
+/* Theme and menu buttons share the hover of "Sign in" beside them. */
+.public-home .public-header-actions > button {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.public-home .public-header-actions > button:is(:hover, [data-state='open']) {
+  border-color: var(--public-accent);
+  background: var(--public-soft);
+  box-shadow: var(--public-hover-glow);
+  color: inherit;
+}
+
 /* Tablet widths: tighten the bar so the links never push "Sign in" past its edge. */
 @media (max-width: 860px) {
   .public-home .public-header {

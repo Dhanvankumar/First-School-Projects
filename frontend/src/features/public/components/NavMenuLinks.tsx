@@ -38,7 +38,7 @@ export function NavMenuLinks({ links }: { links: ReadonlyArray<{ href: string; l
       <span
         aria-hidden
         className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 rounded-xl bg-[#3371b7] duration-250 ease-out',
+          'pointer-events-none absolute inset-x-0 top-0 rounded-xl bg-[#26364d] duration-250 dark:ring-1 dark:ring-white/20 dark:ring-inset ease-out',
           highlight.slide ? 'transition-[transform,opacity]' : 'transition-opacity',
           highlight.visible ? 'opacity-100' : 'opacity-0',
         )}
