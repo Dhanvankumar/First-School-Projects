@@ -71,12 +71,12 @@ export function LoginPage() {
         <p className="relative z-10 text-xs text-white/45 dark:text-[#b2ada2]">© {new Date().getFullYear()} Arun Sir Ganga Ghaat</p>
       </aside>
 
-      <main className="flex flex-col">
+      <main className="login-backdrop flex flex-col">
         <div className="flex justify-end p-4">
           <ThemeToggle />
         </div>
-        <div className="flex flex-1 items-center justify-center px-6 pb-16">
-          <div className="w-full max-w-sm">
+        <div className="flex flex-1 items-center justify-center px-4 pb-16 sm:px-6">
+          <div className="chat-glass-panel w-full max-w-md rounded-3xl border p-5 sm:p-8">
             <div className="mb-8 flex items-center gap-3 lg:hidden">
               <BrandMark className="size-10" />
               <div className="leading-tight">
@@ -85,7 +85,7 @@ export function LoginPage() {
               </div>
             </div>
             <h2 className="text-2xl font-bold">Sign in</h2>
-            <p className="mt-1 mb-6 text-sm text-muted-foreground">
+            <p className="mt-1 mb-6 text-sm text-foreground/75">
               Use the account your school or the platform team gave you.
             </p>
             {endReason === 'expired' && (

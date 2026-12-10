@@ -13,7 +13,7 @@ export function BrandMark({ className }: { className?: string }) {
         src="/arun-sir-logo.png"
         alt=""
         aria-hidden
-        className="h-full w-full object-cover object-[58%_28%]"
+        className="h-full w-full origin-[58%_28%] scale-125 object-cover object-[58%_28%]"
       />
     </span>
   )

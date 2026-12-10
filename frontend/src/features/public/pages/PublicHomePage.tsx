@@ -10,17 +10,37 @@ import {
   Image as ImageIcon,
   Laptop,
   Mail,
+  Menu,
   MessageCircle,
   MapPin,
   Send,
   Sparkles,
   Users,
 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { BrandMark, BrandName } from '@/components/common/BrandMark'
 import { ThemeToggle } from '@/components/common/ThemeToggle'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { COURSE_CATALOG } from '@/features/courses/data/courseCatalog'
+import { useUiStore } from '@/store/uiStore'
+import { NavMenuLinks } from '../components/NavMenuLinks'
+import { PageWave } from '../components/PageWave'
+
+const NAV_LINKS = [
+  { href: '#about', label: 'About' },
+  { href: '#school-management', label: 'Schools' },
+  { href: '#courses', label: 'Courses' },
+  { href: '#achievements', label: 'Achievements' },
+  { href: '#events', label: 'Events' },
+  { href: '#gallery', label: 'Gallery' },
+  { href: '#contact', label: 'Contact' },
+]
 
 const SCHOOL_EXAMPLES = [
   { name: 'Ganga Ghaat Mini School, Hajipur', location: 'Vaishali, Bihar' },
@@ -100,6 +120,12 @@ const FAQS = [
 
 export function PublicHomePage() {
   const [submitted, setSubmitted] = useState(false)
+  const aboutMarkRef = useRef<HTMLDivElement>(null)
+  const menuOpen = useUiStore((s) => s.publicOverlay === 'menu')
+  const setPublicOverlay = useUiStore((s) => s.setPublicOverlay)
+
+  // Leaving the page with the menu open must not reopen it on return.
+  useEffect(() => () => setPublicOverlay('menu', false), [setPublicOverlay])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -108,25 +134,33 @@ export function PublicHomePage() {
 
   return (
     <main className="public-home">
+      <PageWave origin={aboutMarkRef} />
       <header className="public-header">
         <a href="#home" className="public-brand" aria-label="Arun Sir Ganga Ghaat home">
           <BrandMark className="size-11" />
           <BrandName />
         </a>
         <nav className="public-nav" aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#school-management">Schools</a>
-          <a href="#courses">Courses</a>
-          <a href="#achievements">Achievements</a>
-          <a href="#events">Events</a>
-          <a href="#gallery">Gallery</a>
-          <a href="#contact">Contact</a>
+          {NAV_LINKS.map(({ href, label }) => (
+            <a key={href} href={href}>{label}</a>
+          ))}
         </nav>
         <div className="public-header-actions">
           <ThemeToggle />
           <Link to="/login" className="public-login">
             Sign in <ArrowUpRight size={16} aria-hidden />
           </Link>
+          {/* Replaces .public-nav on small screens; globals.css switches between them. */}
+          <DropdownMenu modal={false} open={menuOpen} onOpenChange={(open) => setPublicOverlay('menu', open)}>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="public-menu-toggle" aria-label="Open menu">
+                <Menu aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={14} className="public-menu chat-glass-panel rounded-2xl p-1.5">
+              <NavMenuLinks links={NAV_LINKS} />
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 
@@ -176,7 +210,7 @@ export function PublicHomePage() {
       </section>
 
       <section id="about" className="public-section public-about">
-        <div className="public-about-mark" aria-hidden>
+        <div ref={aboutMarkRef} className="public-about-mark" aria-hidden>
           <span>AK</span>
           <small>Mentor &amp; Educator</small>
         </div>

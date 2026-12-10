@@ -7,8 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ApiError } from '@/services/http/apiError'
+import { cn } from '@/utils/cn'
 import { useLogin } from '../hooks/useAuthActions'
 import { loginSchema, type LoginInput } from '../schemas/loginSchema'
+
+const GLASS_FIELD = 'border-slate-900/15 bg-white/45 dark:border-white/15 dark:bg-white/[0.07]'
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [showPassword, setShowPassword] = useState(false)
@@ -39,17 +42,17 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       )}
 
       <Field label="Email" error={errors.email?.message} required>
-        <Input type="email" autoComplete="username" placeholder="you@school.in" {...form.register('email')} />
+        <Input type="email" autoComplete="username" placeholder="you@school.in" className={GLASS_FIELD} {...form.register('email')} />
       </Field>
 
       <Field label="Password" error={errors.password?.message} required>
         <PasswordInput visible={showPassword} onToggle={() => setShowPassword((v) => !v)} {...form.register('password')} />
       </Field>
 
-      <Button type="submit" size="lg" className="mt-1 w-full" loading={login.isPending}>
+      <Button type="submit" size="lg" className="mt-1 w-full bg-[#3371b7] text-white hover:bg-[#2a5f9c]" loading={login.isPending}>
         Sign in
       </Button>
-      <Button asChild variant="outline" size="lg" className="w-full">
+      <Button asChild variant="outline" size="lg" className={cn('w-full', GLASS_FIELD)}>
         <Link to="/">
           <House aria-hidden /> Home page
         </Link>
@@ -65,7 +68,7 @@ function PasswordInput({
 }: React.ComponentProps<'input'> & { visible: boolean; onToggle: () => void }) {
   return (
     <div className="relative">
-      <Input {...props} type={visible ? 'text' : 'password'} autoComplete="current-password" className="pr-10" />
+      <Input {...props} type={visible ? 'text' : 'password'} autoComplete="current-password" className={cn('pr-10', GLASS_FIELD)} />
       <button
         type="button"
         onClick={onToggle}
