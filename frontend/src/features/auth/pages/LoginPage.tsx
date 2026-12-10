@@ -34,12 +34,12 @@ export function LoginPage() {
             <Sparkles className="size-3.5" />
             Learning without limits
           </div>
-          <h1 className="education-headline text-4xl leading-[1.02] font-bold text-[#ececec] dark:text-[#d8d4c9] xl:text-5xl">
+          <h1 className="education-headline text-4xl leading-[1.02] font-bold text-[#1b2638] dark:text-[#d8d4c9] xl:text-5xl">
             One platform for every school in the <span className="text-lime">Ganga Ghaat</span> network.
           </h1>
           <ul className="mt-7 grid gap-3">
             {HIGHLIGHTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-sm text-[#ececec]/68 dark:text-[#b2ada2]">
+              <li key={text} className="flex items-center gap-3 text-sm font-medium text-[#435168] dark:text-[#b2ada2]">
                 <span className="flex size-8 items-center justify-center rounded-lg border border-lime/15 bg-lime/10 text-lime">
                   <Icon className="size-4" aria-hidden />
                 </span>
@@ -68,7 +68,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-white/45 dark:text-[#b2ada2]">© {new Date().getFullYear()} Arun Sir Ganga Ghaat</p>
+        <p className="relative z-10 text-xs text-[#526176] dark:text-[#b2ada2]">© {new Date().getFullYear()} Arun Sir Ganga Ghaat</p>
       </aside>
 
       <main className="login-backdrop flex flex-col">
