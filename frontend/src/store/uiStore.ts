@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 export type ThemePreference = 'light' | 'dark'
-export type PublicOverlay = 'menu' | 'chat'
+export type PublicOverlay = 'menu' | 'more' | 'chat'
 
 interface UiState {
   sidebarCollapsed: boolean

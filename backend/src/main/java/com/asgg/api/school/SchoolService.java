@@ -59,7 +59,7 @@ public class SchoolService {
     public List<SchoolOption> options(CurrentUser user) {
         return schools.findAllByOrderByNameAsc().stream()
                 .filter(s -> user.isSuperAdmin() || s.getId().equals(user.schoolId()))
-                .map(s -> new SchoolOption(s.getId().toString(), s.getName()))
+                .map(s -> new SchoolOption(s.getId().toString(), s.getName(), s.getTheme()))
                 .toList();
     }
 
@@ -84,7 +84,42 @@ public class SchoolService {
         activity.record(actor, "registered school", school.getName(), school.getId(), null);
         return new SchoolResponse(school.getId().toString(), school.getCode(), school.getName(), school.getCity(),
                 school.getDistrict(), school.getState(), school.getBoard(), admin.getFullName(), admin.getEmail(),
-                school.getPhone(), 0, 0, school.getStatus(), school.getCreatedAt());
+                school.getPhone(), 0, 0, school.getStatus(), school.getCreatedAt(), school.getTheme(), school.getTagline(), school.getAbout());
+    }
+
+    @Transactional(readOnly = true)
+    public SchoolResponse get(UUID id, CurrentUser user) {
+        School school = schools.findById(id).orElseThrow(() -> ApiException.notFound("School not found"));
+        if (!user.isSuperAdmin() && !id.equals(user.schoolId())) throw ApiException.notFound("School not found");
+        return SchoolResponse.of(school);
+    }
+
+    /** Super Admin may theme any school; a School Admin only their own. */
+    @Transactional
+    public void updateTheme(UUID schoolId, String theme, CurrentUser actor) {
+        if (!SchoolDtos.THEMES.contains(theme)) throw ApiException.invalidField("theme", "Unknown theme");
+        School school = schools.findById(schoolId).orElseThrow(() -> ApiException.notFound("School not found"));
+        boolean allowed = actor.isSuperAdmin() || (actor.role() == Role.SCHOOL_ADMIN && schoolId.equals(actor.schoolId()));
+        if (!allowed) throw ApiException.notFound("School not found");
+        school.setTheme(theme);
+        schools.save(school);
+        activity.record(actor, "changed school theme", school.getName(), school.getId(), theme);
+    }
+
+    /** The school's public page text. Same rule as themes: own school only, unless Super Admin. */
+    @Transactional
+    public void updateProfile(UUID schoolId, SchoolDtos.ProfileRequest request, CurrentUser actor) {
+        School school = schools.findById(schoolId).orElseThrow(() -> ApiException.notFound("School not found"));
+        boolean allowed = actor.isSuperAdmin() || (actor.role() == Role.SCHOOL_ADMIN && schoolId.equals(actor.schoolId()));
+        if (!allowed) throw ApiException.notFound("School not found");
+        school.setTagline(blankToNull(request.tagline()));
+        school.setAbout(blankToNull(request.about()));
+        schools.save(school);
+        activity.record(actor, "updated school page", school.getName(), school.getId(), null);
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
     }
 
     @Transactional

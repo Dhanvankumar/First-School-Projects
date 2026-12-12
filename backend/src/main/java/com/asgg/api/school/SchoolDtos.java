@@ -23,16 +23,25 @@ public final class SchoolDtos {
     /** Matches the frontend's School type. */
     public record SchoolResponse(String id, String code, String name, String city, String district, String state,
             String board, String adminName, String adminEmail, String phone, long studentCount, long teacherCount,
-            SchoolStatus status, Instant createdAt) {
+            SchoolStatus status, Instant createdAt, String theme, String tagline, String about) {
 
         static SchoolResponse of(School s) {
             return new SchoolResponse(s.getId().toString(), s.getCode(), s.getName(), s.getCity(), s.getDistrict(),
                     s.getState(), s.getBoard(), s.getAdminName(), s.getAdminEmail(), s.getPhone(),
-                    s.getStudentCount(), s.getTeacherCount(), s.getStatus(), s.getCreatedAt());
+                    s.getStudentCount(), s.getTeacherCount(), s.getStatus(), s.getCreatedAt(), s.getTheme(), s.getTagline(), s.getAbout());
         }
     }
 
-    public record SchoolOption(String id, String name) {}
+    public record SchoolOption(String id, String name, String theme) {}
+
+    /** The colour themes a school can choose; the frontend defines the actual palettes. */
+    public static final Set<String> THEMES = Set.of("ocean", "emerald", "sunset", "royal", "rose", "teal", "amber", "violet");
+
+    public record ProfileRequest(
+            @Size(max = 160, message = "Keep the tagline under 160 characters") String tagline,
+            @Size(max = 4000, message = "Keep the description under 4000 characters") String about) {}
+
+    public record ThemeRequest(@NotBlank(message = "Choose a theme") String theme) {}
 
     /** Mirrors createSchoolSchema in the frontend. Values are trimmed before validation. */
     public record CreateSchoolRequest(

@@ -1,6 +1,7 @@
 import type { PaginationState, RowSelectionState, SortingState, ColumnVisibilityState } from '@tanstack/react-table'
 import { Building2, CirclePause, CirclePlay, MoreHorizontal, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { PageHeader } from '@/components/common/PageHeader'
 import { EmptyState } from '@/components/common/States'
 import { DataTable, type ServerColumnDef } from '@/components/tables/DataTable'
@@ -85,7 +86,7 @@ export function SchoolsPage() {
       enableHiding: false,
       cell: ({ row }) => (
         <div className="min-w-48">
-          <p className="font-medium">{row.original.name}</p>
+          <p className="font-medium"><Link to={`/super-admin/schools/${row.original.id}`} className="hover:text-primary hover:underline">{row.original.name}</Link></p>
           <p className="text-xs text-muted-foreground">
             {row.original.code} · {row.original.board}
           </p>
@@ -147,6 +148,9 @@ export function SchoolsPage() {
                   <DropdownMenuContent align="end">
                     <DropdownMenuLabel>{school.code}</DropdownMenuLabel>
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to={`/super-admin/schools/${school.id}`}><Building2 /> Manage school</Link>
+                    </DropdownMenuItem>
                     {school.status !== 'ACTIVE' && (
                       <DropdownMenuItem onSelect={() => setStatusTarget({ ids: [school.id], status: 'ACTIVE', name: school.name })}>
                         <CirclePlay /> Activate

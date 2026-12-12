@@ -20,6 +20,9 @@ app:
     # The Vite dev server runs on plain http://localhost.
     cookie-secure: false
   seed-demo-data: true
+  mail:
+    # No SMTP server locally: print the reset link in the backend log instead.
+    log-links: true
 
 logging:
   level:

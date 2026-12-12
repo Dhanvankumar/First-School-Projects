@@ -15,6 +15,9 @@ export interface School {
   teacherCount: number
   status: SchoolStatus
   createdAt: string
+  theme?: string | null
+  tagline?: string | null
+  about?: string | null
 }
 
 export interface SchoolListQuery {

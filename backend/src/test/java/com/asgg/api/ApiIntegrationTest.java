@@ -332,6 +332,79 @@ class ApiIntegrationTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
+    // ---- Public website ----
+
+    private static final String ENQUIRY = """
+            {"schoolName":"Test Public School","principalName":"R. Kumar","phone":"9876543210","email":"p@example.com",
+             "city":"Patna","district":"Patna","state":"Bihar","studentCount":120,"infrastructure":"Two labs","message":"Hello"}""";
+
+    @Test
+    void publicSchoolListShowsOnlyActiveSchoolsWithoutAdminDetails() throws Exception {
+        mvc.perform(get(API + "/public/schools"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").exists())
+                .andExpect(jsonPath("$[0].adminEmail").doesNotExist())
+                .andExpect(jsonPath("$[0].adminName").doesNotExist());
+    }
+
+    @Test
+    void anyoneCanSendAPartnerEnquiryButOnlySuperAdminsReviewIt() throws Exception {
+        mvc.perform(post(API + "/public/partner-enquiries").contentType(MediaType.APPLICATION_JSON).content(ENQUIRY))
+                .andExpect(status().isCreated());
+        mvc.perform(post(API + "/public/partner-enquiries").contentType(MediaType.APPLICATION_JSON)
+                        .content(ENQUIRY.replace("9876543210", "123")))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.phone").exists());
+
+        mvc.perform(get(API + "/partner-enquiries")).andExpect(status().isUnauthorized());
+        Session teacher = login("teacher@asgg.in");
+        mvc.perform(get(API + "/partner-enquiries").header("Authorization", teacher.bearer()))
+                .andExpect(status().isForbidden());
+
+        Session admin = login("superadmin@asgg.in");
+        MvcResult list = mvc.perform(get(API + "/partner-enquiries").param("status", "NEW")
+                        .header("Authorization", admin.bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].schoolName").value("Test Public School"))
+                .andReturn();
+        String id = JsonPath.read(list.getResponse().getContentAsString(), "$[0].id");
+        mvc.perform(patch(API + "/partner-enquiries/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", admin.bearer()).content("{\"status\":\"APPROVED\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(patch(API + "/partner-enquiries/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", admin.bearer()).content("{\"status\":\"REJECTED\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void noticesAndEventsArePublicToReadButOnlyPermittedUsersPublish() throws Exception {
+        String notice = "{\"title\":\"Term dates\",\"body\":\"Classes resume Monday.\",\"category\":\"ACADEMIC\"}";
+        Session teacher = login("teacher@asgg.in");
+        mvc.perform(post(API + "/notices").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", teacher.bearer()).content(notice))
+                .andExpect(status().isForbidden());
+
+        Session admin = login("superadmin@asgg.in");
+        mvc.perform(post(API + "/notices").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", admin.bearer()).content(notice))
+                .andExpect(status().isCreated());
+        mvc.perform(get(API + "/public/notices").param("category", "ACADEMIC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Term dates"));
+
+        mvc.perform(post(API + "/events").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", admin.bearer())
+                        .content("{\"title\":\"Open day\",\"description\":\"Meet the teachers\",\"startsOn\":\"2027-01-10\",\"endsOn\":\"2027-01-09\"}"))
+                .andExpect(status().isUnprocessableContent());
+        mvc.perform(post(API + "/events").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", admin.bearer())
+                        .content("{\"title\":\"Open day\",\"description\":\"Meet the teachers\",\"startsOn\":\"2027-01-10\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get(API + "/public/events"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Open day"));
+    }
+
     private String firstSchoolId(Session admin, String status) throws Exception {
         return JsonPath.read(mvc.perform(get(API + "/schools").param("status", status)
                         .header("Authorization", admin.bearer())).andReturn().getResponse().getContentAsString(),

@@ -1,4 +1,5 @@
 import { useRef, useState, type FocusEvent } from 'react'
+import { Link } from 'react-router'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { cn } from '@/utils/cn'
 
@@ -11,7 +12,7 @@ interface Highlight {
 }
 
 /** Links of the hamburger menu, with one highlight that glides to the active link. */
-export function NavMenuLinks({ links }: { links: ReadonlyArray<{ href: string; label: string }> }) {
+export function NavMenuLinks({ links }: { links: ReadonlyArray<{ to: string; label: string }> }) {
   const [highlight, setHighlight] = useState<Highlight>({ top: 0, height: 0, visible: false, slide: false })
   const hideTimer = useRef<number | undefined>(undefined)
 
@@ -44,13 +45,13 @@ export function NavMenuLinks({ links }: { links: ReadonlyArray<{ href: string; l
         )}
         style={{ height: highlight.height, transform: `translateY(${highlight.top}px)` }}
       />
-      {links.map(({ href, label }) => (
+      {links.map(({ to, label }) => (
         <DropdownMenuItem
-          key={href}
+          key={to}
           asChild
           className="rounded-xl px-3 py-2.5 font-semibold transition-colors duration-200 data-[highlighted]:bg-transparent data-[highlighted]:text-white"
         >
-          <a href={href}>{label}</a>
+          <Link to={to}>{label}</Link>
         </DropdownMenuItem>
       ))}
     </div>

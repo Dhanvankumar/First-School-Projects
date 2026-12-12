@@ -341,3 +341,57 @@ export const handlers = [
     return HttpResponse.json(body)
   }),
 ]
+
+// ---- Public website (dev mocks; start empty so nothing invented is shown) ----
+interface MockEnquiry { id: string; status: string; reviewNote: string | null; reviewedBy: string | null; reviewedAt: string | null; createdAt: string; [k: string]: unknown }
+const mockEnquiries: MockEnquiry[] = []
+const mockNotices: Array<Record<string, unknown>> = []
+const mockEvents: Array<Record<string, unknown>> = []
+
+handlers.push(
+  http.get(api('/public/schools'), () =>
+    HttpResponse.json(
+      schools.filter((s) => s.status === 'ACTIVE').map(({ id, name, city, district, state, board, phone }) => ({
+        id, name, city, district, state, board, phone, email: `${id}@example.invalid`,
+      })),
+    ),
+  ),
+  http.get(api('/public/notices'), () => HttpResponse.json(mockNotices)),
+  http.get(api('/public/events'), () => HttpResponse.json(mockEvents)),
+  http.post(api('/public/partner-enquiries'), async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>
+    mockEnquiries.unshift({ ...body, id: `enq_${mockEnquiries.length + 1}`, status: 'NEW', reviewNote: null, reviewedBy: null, reviewedAt: null, createdAt: new Date().toISOString() })
+    return new HttpResponse(null, { status: 201 })
+  }),
+  http.get(api('/partner-enquiries'), ({ request }) => {
+    const status = new URL(request.url).searchParams.get('status')
+    return HttpResponse.json(status ? mockEnquiries.filter((e) => e.status === status) : mockEnquiries)
+  }),
+  http.patch(api('/partner-enquiries/:id'), async ({ params, request }) => {
+    const body = (await request.json()) as { status: string; note?: string }
+    const enquiry = mockEnquiries.find((e) => e.id === params.id)
+    if (!enquiry) return HttpResponse.json({ title: 'Not found', status: 404 }, { status: 404 })
+    Object.assign(enquiry, { status: body.status, reviewNote: body.note ?? null, reviewedBy: 'Arun Kumar', reviewedAt: new Date().toISOString() })
+    return new HttpResponse(null, { status: 204 })
+  }),
+  http.post(api('/notices'), async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>
+    mockNotices.unshift({ ...body, id: `n_${Date.now()}`, schoolName: null, publishedAt: new Date().toISOString() })
+    return new HttpResponse(null, { status: 201 })
+  }),
+  http.delete(api('/notices/:id'), ({ params }) => {
+    const i = mockNotices.findIndex((n) => n.id === params.id)
+    if (i >= 0) mockNotices.splice(i, 1)
+    return new HttpResponse(null, { status: 204 })
+  }),
+  http.post(api('/events'), async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>
+    mockEvents.unshift({ ...body, id: `e_${Date.now()}`, location: body.location ?? null, endsOn: body.endsOn ?? null, schoolName: null })
+    return new HttpResponse(null, { status: 201 })
+  }),
+  http.delete(api('/events/:id'), ({ params }) => {
+    const i = mockEvents.findIndex((e) => e.id === params.id)
+    if (i >= 0) mockEvents.splice(i, 1)
+    return new HttpResponse(null, { status: 204 })
+  }),
+)

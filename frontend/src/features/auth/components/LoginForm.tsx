@@ -49,6 +49,12 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         <PasswordInput visible={showPassword} onToggle={() => setShowPassword((v) => !v)} {...form.register('password')} />
       </Field>
 
+      <div className="-mt-1 text-right">
+        <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+          Forgot password?
+        </Link>
+      </div>
+
       <Button type="submit" size="lg" className="mt-1 w-full bg-[#3371b7] text-white hover:bg-[#2a5f9c]" loading={login.isPending}>
         Sign in
       </Button>

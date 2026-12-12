@@ -3,50 +3,25 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Building2,
   CalendarDays,
   CheckCircle2,
   Heart,
   Image as ImageIcon,
   Laptop,
-  Mail,
-  Menu,
   MessageCircle,
   MapPin,
   Send,
   Sparkles,
   Users,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { BrandMark, BrandName } from '@/components/common/BrandMark'
-import { ThemeToggle } from '@/components/common/ThemeToggle'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { COURSE_CATALOG } from '@/features/courses/data/courseCatalog'
-import { useUiStore } from '@/store/uiStore'
-import { NavMenuLinks } from '../components/NavMenuLinks'
+import { PublicFooter } from '../components/PublicFooter'
+import { PublicHeader } from '../components/PublicHeader'
 import { PageWave } from '../components/PageWave'
-
-const NAV_LINKS = [
-  { href: '#about', label: 'About' },
-  { href: '#school-management', label: 'Schools' },
-  { href: '#courses', label: 'Courses' },
-  { href: '#achievements', label: 'Achievements' },
-  { href: '#events', label: 'Events' },
-  { href: '#gallery', label: 'Gallery' },
-  { href: '#contact', label: 'Contact' },
-]
-
-const SCHOOL_EXAMPLES = [
-  { name: 'Ganga Ghaat Mini School, Hajipur', location: 'Vaishali, Bihar' },
-  { name: 'Ganga Ghaat Mini School, Patna City', location: 'Patna, Bihar' },
-  { name: 'Ganga Ghaat Mini School, Danapur', location: 'Patna, Bihar' },
-]
+import { FeaturedSchools } from '../components/FeaturedSchools'
+import { usePublicSchools } from '../hooks/usePublicData'
 
 const EVENTS = [
   {
@@ -121,12 +96,7 @@ const FAQS = [
 export function PublicHomePage() {
   const [submitted, setSubmitted] = useState(false)
   const aboutMarkRef = useRef<HTMLDivElement>(null)
-  const menuOpen = useUiStore((s) => s.publicOverlay === 'menu')
-  const setPublicOverlay = useUiStore((s) => s.setPublicOverlay)
-
-  // Leaving the page with the menu open must not reopen it on return.
-  useEffect(() => () => setPublicOverlay('menu', false), [setPublicOverlay])
-
+  const schools = usePublicSchools().data ?? []
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSubmitted(true)
@@ -135,34 +105,7 @@ export function PublicHomePage() {
   return (
     <main className="public-home">
       <PageWave origin={aboutMarkRef} />
-      <header className="public-header">
-        <a href="#home" className="public-brand" aria-label="Arun Sir Ganga Ghaat home">
-          <BrandMark className="size-11" />
-          <BrandName />
-        </a>
-        <nav className="public-nav" aria-label="Main navigation">
-          {NAV_LINKS.map(({ href, label }) => (
-            <a key={href} href={href}>{label}</a>
-          ))}
-        </nav>
-        <div className="public-header-actions">
-          <ThemeToggle />
-          <Link to="/login" className="public-login">
-            Sign in <ArrowUpRight size={16} aria-hidden />
-          </Link>
-          {/* Replaces .public-nav on small screens; globals.css switches between them. */}
-          <DropdownMenu modal={false} open={menuOpen} onOpenChange={(open) => setPublicOverlay('menu', open)}>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="public-menu-toggle" aria-label="Open menu">
-                <Menu aria-hidden />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" sideOffset={14} className="public-menu chat-glass-panel rounded-2xl p-1.5">
-              <NavMenuLinks links={NAV_LINKS} />
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </header>
+      <PublicHeader />
 
       <section id="home" className="public-hero">
         <div className="public-hero-copy">
@@ -249,31 +192,7 @@ export function PublicHomePage() {
         </div>
       </section>
 
-      <section id="school-management" className="public-section public-school-management">
-        <div className="public-section-heading">
-          <div>
-            <p className="public-eyebrow">School Management System</p>
-            <h2>One platform for<br /><span>every school.</span></h2>
-          </div>
-          <p>
-            Bring classes, teachers and school operations together in one place. Here are a few
-            example schools in the Ganga Ghaat network.
-          </p>
-        </div>
-        <div className="public-school-grid">
-          {SCHOOL_EXAMPLES.map(({ name, location }, index) => (
-            <article key={name} className="public-school-card">
-              <div className="public-school-card-top">
-                <span className="public-school-card-icon"><Building2 size={21} aria-hidden /></span>
-                <span className="public-school-card-label">Example school {String(index + 1).padStart(2, '0')}</span>
-              </div>
-              <h3>{name}</h3>
-              <p className="public-school-location"><MapPin size={15} aria-hidden />{location}</p>
-            </article>
-          ))}
-        </div>
-        <p className="public-school-note">Example names for illustration; replace with confirmed partner schools.</p>
-      </section>
+      <FeaturedSchools schools={schools.slice(0, 3)} />
 
       <section id="courses" className="public-section public-courses">
         <div className="public-section-heading">
@@ -321,9 +240,9 @@ export function PublicHomePage() {
             </li>
           ))}
         </ul>
-        <a href="#contact" className="public-button public-button-primary public-courses-cta">
+        <Link to="/contact" className="public-button public-button-primary public-courses-cta">
           Ask about a course <ArrowRight size={17} aria-hidden />
-        </a>
+        </Link>
       </section>
 
       <section id="achievements" className="public-achievements">
@@ -334,9 +253,9 @@ export function PublicHomePage() {
             Arun Sir’s work brings public-service experience into accessible exam guidance,
             community teaching and digital learning resources.
           </p>
-          <a href="#courses" className="public-button public-button-light">
+          <Link to="/courses" className="public-button public-button-light">
             Explore learning resources <ArrowRight size={17} aria-hidden />
-          </a>
+          </Link>
         </div>
         <div className="public-achievement-list">
           <article>
@@ -471,73 +390,7 @@ export function PublicHomePage() {
         </form>
       </section>
 
-      <footer className="public-footer">
-        <div className="public-footer-contact">
-          <p className="public-footer-heading">Get in touch</p>
-          <h2>Arun Sir Ganga Ghaat</h2>
-          <div className="public-footer-details">
-            <a href="#about">
-              <span className="public-footer-icon"><MapPin size={18} aria-hidden /></span>
-              NIT Ghat, Patna, Bihar - 800006
-            </a>
-            <a href="#about">
-              <span className="public-footer-icon"><MapPin size={18} aria-hidden /></span>
-              Gandhi Maidan, Gate 2, Patna
-            </a>
-            <a href="https://www.arunsirgangaghat.org/" target="_blank" rel="noreferrer">
-              <span className="public-footer-icon"><Mail size={18} aria-hidden /></span>
-              arunsirgangaghat.org
-            </a>
-          </div>
-        </div>
-
-        <div className="public-footer-actions">
-          <BrandMark className="public-footer-mark" />
-          <p>Learning with purpose, inspired by the Ganga</p>
-          <div className="public-footer-buttons">
-            <a
-              href="https://play.google.com/store/apps/details?id=com.lyoxfz.tewspm&hl=en_ZA"
-              target="_blank"
-              rel="noreferrer"
-              className="public-footer-button"
-            >
-              Explore app
-            </a>
-            <a href="#contact" className="public-footer-button">Ask a question</a>
-          </div>
-          <div className="public-footer-social" aria-label="Social media platforms">
-            <a className="public-footer-social-instagram" href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="url(#instagram-gradient)" strokeWidth="2" aria-hidden="true">
-                <defs>
-                  <linearGradient id="instagram-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#dce6f4" />
-                    <stop offset="50%" stopColor="#aebccd" />
-                    <stop offset="100%" stopColor="#526176" />
-                  </linearGradient>
-                </defs>
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.5" cy="6.5" r="0.75" fill="#aebccd" stroke="none" />
-              </svg>
-            </a>
-            <a className="public-footer-social-facebook" href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4z" />
-              </svg>
-            </a>
-            <a className="public-footer-social-youtube" href="https://www.youtube.com/watch?v=f7BBiBO32yg" target="_blank" rel="noreferrer" aria-label="YouTube">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
-              </svg>
-            </a>
-          </div>
-        </div>
-
-        <div className="public-footer-bottom">
-          <span className="public-copyright">© {new Date().getFullYear()} Arun Sir Ganga Ghaat</span>
-          <Link to="/login">Admin</Link>
-        </div>
-      </footer>
+      <PublicFooter />
     </main>
   )
 }

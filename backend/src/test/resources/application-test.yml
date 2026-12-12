@@ -8,12 +8,16 @@ server:
   forward-headers-strategy: none
 
 app:
+  storage:
+    dir: ./target/test-files
   security:
     cookie-secure: false
     # Zero grace, so tests can prove that replaying a rotated refresh token is rejected.
     refresh-reuse-grace: 0s
   seed-demo-data: true
+
   rate-limit:
     login-per-minute: 1000
     refresh-per-minute: 1000
     chat-per-minute: 1000
+    enquiry-per-minute: 1000

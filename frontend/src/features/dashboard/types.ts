@@ -52,6 +52,7 @@ export interface ActivityItem {
 export interface SchoolOption {
   id: string
   name: string
+  theme?: string | null
 }
 
 export interface AnalyticsFilters extends DateRange {

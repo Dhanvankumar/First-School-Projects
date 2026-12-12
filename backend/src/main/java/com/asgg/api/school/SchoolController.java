@@ -41,6 +41,11 @@ public class SchoolController {
         return service.list(page, size, sort, q, status);
     }
 
+    @GetMapping("/{id}")
+    SchoolResponse get(@org.springframework.web.bind.annotation.PathVariable java.util.UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return service.get(id, CurrentUser.from(jwt));
+    }
+
     @GetMapping("/options")
     List<SchoolOption> options(@AuthenticationPrincipal Jwt jwt) {
         return service.options(CurrentUser.from(jwt));
@@ -51,6 +56,20 @@ public class SchoolController {
     @PreAuthorize("hasAuthority('school:create')")
     SchoolResponse create(@Valid @RequestBody CreateSchoolRequest request, @AuthenticationPrincipal Jwt jwt) {
         return service.create(request, CurrentUser.from(jwt));
+    }
+
+    @PatchMapping("/{id}/theme")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void updateTheme(@org.springframework.web.bind.annotation.PathVariable java.util.UUID id,
+            @Valid @RequestBody SchoolDtos.ThemeRequest request, @AuthenticationPrincipal Jwt jwt) {
+        service.updateTheme(id, request.theme(), CurrentUser.from(jwt));
+    }
+
+    @PatchMapping("/{id}/profile")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void updateProfile(@org.springframework.web.bind.annotation.PathVariable java.util.UUID id,
+            @Valid @RequestBody SchoolDtos.ProfileRequest request, @AuthenticationPrincipal Jwt jwt) {
+        service.updateProfile(id, request, CurrentUser.from(jwt));
     }
 
     @PatchMapping("/status")

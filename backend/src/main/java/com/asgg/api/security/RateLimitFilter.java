@@ -37,7 +37,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
         this.limitsPerMinute = Map.of(
                 CoreConfig.API_BASE + "/auth/login", limits.loginPerMinute(),
                 CoreConfig.API_BASE + "/auth/refresh", limits.refreshPerMinute(),
-                CoreConfig.API_BASE + "/chat", limits.chatPerMinute());
+                CoreConfig.API_BASE + "/auth/forgot-password", limits.enquiryPerMinute(),
+                CoreConfig.API_BASE + "/auth/reset-password", limits.enquiryPerMinute(),
+                CoreConfig.API_BASE + "/chat", limits.chatPerMinute(),
+                CoreConfig.API_BASE + "/public/partner-enquiries", limits.enquiryPerMinute());
         this.problems = problems;
     }
 

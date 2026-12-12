@@ -22,3 +22,14 @@ export const schoolsApi = {
   updateStatus: (input: UpdateSchoolStatusInput) =>
     apiClient.patch<void>('/schools/status', input).then(() => undefined),
 }
+
+export const schoolProfileApi = {
+  get: (id: string) => apiClient.get<School>(`/schools/${encodeURIComponent(id)}`).then((r) => r.data),
+  setTheme: (id: string, theme: string) =>
+    apiClient.patch<void>(`/schools/${encodeURIComponent(id)}/theme`, { theme }).then(() => undefined),
+}
+
+export const schoolContentApi = {
+  updateProfile: (id: string, input: { tagline: string; about: string }) =>
+    apiClient.patch<void>(`/schools/${encodeURIComponent(id)}/profile`, input).then(() => undefined),
+}

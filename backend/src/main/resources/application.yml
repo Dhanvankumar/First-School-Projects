@@ -24,6 +24,10 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
   mvc:
     problemdetails:
       enabled: true
@@ -63,6 +67,10 @@ springdoc:
     enabled: false
 
 app:
+  # Public URL of the frontend, used in emailed links.
+  public-url: ${PUBLIC_URL:http://localhost:5173}
+  mail:
+    from: ${MAIL_FROM:no-reply@asgg.in}
   # Demo schools and the login page's demo accounts (password Password@123). Dev/test only.
   seed-demo-data: false
   # Calendar days (streaks, "today", daily active users) are counted in this zone.
@@ -93,3 +101,4 @@ app:
     login-per-minute: 10
     refresh-per-minute: 30
     chat-per-minute: 20
+    enquiry-per-minute: 5

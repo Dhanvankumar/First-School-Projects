@@ -50,9 +50,12 @@ export const PERMISSIONS = [
   'exam:write',
   'finance:read',
   'notification:write',
+  'content:read',
+  'content:write',
   'report:read',
   'audit:read',
   'settings:write',
+  'partner:review',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]

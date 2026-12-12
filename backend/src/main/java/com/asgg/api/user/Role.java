@@ -6,10 +6,12 @@ import java.util.List;
 public enum Role {
     SUPER_ADMIN(Permissions.ALL),
     SCHOOL_ADMIN(List.of("class:read", "class:write", "student:read", "student:write", "teacher:read",
-            "teacher:write", "attendance:read", "course:read", "assignment:read", "exam:read", "report:read")),
-    TEACHER(List.of("student:read", "attendance:read", "attendance:write", "assignment:write", "exam:write")),
-    STUDENT(List.of()),
-    PARENT(List.of());
+            "teacher:write", "attendance:read", "attendance:write", "course:read", "assignment:read", "assignment:write",
+            "exam:read", "exam:write", "notification:write", "report:read", "content:read", "content:write")),
+    TEACHER(List.of("student:read", "attendance:read", "attendance:write", "assignment:read", "assignment:write",
+            "exam:read", "exam:write", "content:read", "content:write")),
+    STUDENT(List.of("content:read")),
+    PARENT(List.of("content:read"));
 
     private final List<String> permissions;
 
@@ -33,7 +35,7 @@ public enum Role {
                 SCHOOL_STATUS_UPDATE, CLASS_READ, CLASS_WRITE, "student:read", "student:write", "teacher:read",
                 "teacher:write", "course:read", "course:write", "attendance:read", "attendance:write",
                 "assignment:read", "assignment:write", "exam:read", "exam:write", "finance:read",
-                "notification:write", "report:read", "audit:read", "settings:write");
+                "notification:write", "report:read", "audit:read", "settings:write", "partner:review", "content:read", "content:write");
 
         private Permissions() {}
     }

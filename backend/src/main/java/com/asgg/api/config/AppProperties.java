@@ -27,5 +27,5 @@ public record AppProperties(
 
     public record Chat(String apiKey, String model, int maxHistory, int maxMessageChars) {}
 
-    public record RateLimit(int loginPerMinute, int refreshPerMinute, int chatPerMinute) {}
+    public record RateLimit(int loginPerMinute, int refreshPerMinute, int chatPerMinute, int enquiryPerMinute) {}
 }

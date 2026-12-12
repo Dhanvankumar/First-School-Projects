@@ -33,3 +33,22 @@ export const authApi = {
     return data
   },
 }
+
+export const passwordResetApi = {
+  /** Always succeeds (204) so the response never reveals whether an email has an account. */
+  async forgot(email: string): Promise<void> {
+    try {
+      await authClient.post('/auth/forgot-password', { email })
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+
+  async reset(token: string, password: string): Promise<void> {
+    try {
+      await authClient.post('/auth/reset-password', { token, password })
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}

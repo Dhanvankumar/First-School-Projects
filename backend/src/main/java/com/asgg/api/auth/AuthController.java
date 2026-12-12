@@ -32,8 +32,10 @@ public class AuthController {
 
     private final AuthService auth;
     private final AppProperties properties;
+    private final PasswordResetService passwordReset;
 
-    public AuthController(AuthService auth, AppProperties properties) {
+    public AuthController(AuthService auth, AppProperties properties, PasswordResetService passwordReset) {
+        this.passwordReset = passwordReset;
         this.auth = auth;
         this.properties = properties;
     }
@@ -41,6 +43,18 @@ public class AuthController {
     @PostMapping("/login")
     ResponseEntity<AuthSession> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         return withRefreshCookie(auth.login(request.email(), request.password()), response);
+    }
+
+    @PostMapping("/forgot-password")
+    ResponseEntity<Void> forgotPassword(@Valid @RequestBody AuthDtos.ForgotPasswordRequest request) {
+        passwordReset.request(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/reset-password")
+    ResponseEntity<Void> resetPassword(@Valid @RequestBody AuthDtos.ResetPasswordRequest request) {
+        passwordReset.reset(request.token(), request.password());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/refresh")

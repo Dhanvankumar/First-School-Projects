@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useSchoolOptions } from '@/features/dashboard/hooks/useAnalytics'
 import { usePermission } from '@/hooks/usePermission'
 import { useAuthStore } from '@/store/authStore'
+import { useSchoolScope } from '@/store/schoolScopeStore'
 import { formatNumber } from '@/utils/format'
 import { CreateClassDialog } from '../components/CreateClassDialog'
 import { useSchoolClasses } from '../hooks/useClasses'
@@ -21,7 +22,7 @@ export function ClassesPage() {
   const isSuperAdmin = user?.role === 'SUPER_ADMIN'
   const schoolOptionsQuery = useSchoolOptions(isSuperAdmin)
   const schoolOptions = schoolOptionsQuery.data ?? []
-  const [selectedSchoolId, setSelectedSchoolId] = useState('')
+  const [selectedSchoolId, setSelectedSchoolId] = useState(useSchoolScope.getState().schoolId ?? '')
   const schoolId = isSuperAdmin ? selectedSchoolId || schoolOptions[0]?.id || '' : user?.schoolId ?? ''
   const schoolName = isSuperAdmin
     ? schoolOptions.find((school) => school.id === schoolId)?.name ?? ''

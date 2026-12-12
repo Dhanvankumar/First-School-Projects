@@ -9,6 +9,8 @@ export interface AuthUser {
   schoolId: string | null
   schoolName: string | null
   avatarUrl: string | null
+  /** The user's school's colour theme key, or null to use the derived default */
+  schoolTheme?: string | null
   permissions: Permission[]
 }
 

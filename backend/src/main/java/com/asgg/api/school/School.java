@@ -49,6 +49,15 @@ public class School extends AssignedIdEntity {
     @Column(name = "status_reason")
     private String statusReason;
 
+    @Column
+    private String theme;
+
+    @Column
+    private String tagline;
+
+    @Column
+    private String about;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -69,6 +78,13 @@ public class School extends AssignedIdEntity {
     @Formula("(select u.email from users u where u.school_id = id and u.role = 'SCHOOL_ADMIN' "
             + "order by u.created_at limit 1)")
     private String adminEmail;
+
+    public String getTheme() { return theme; }
+    public String getTagline() { return tagline; }
+    public void setTagline(String tagline) { this.tagline = tagline; }
+    public String getAbout() { return about; }
+    public void setAbout(String about) { this.about = about; }
+    public void setTheme(String theme) { this.theme = theme; }
 
     protected School() {}
 
